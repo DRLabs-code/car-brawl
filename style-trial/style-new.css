@@ -1,0 +1,13 @@
+/* 新画风 UI：粗黑描边 + 卡通分块 */
+.panel,.rcard{ }
+.btn{border:3px solid #14121a!important;box-shadow:0 4px 0 #14121a!important;border-radius:14px!important;font-weight:900}
+.sbtn,.chip,.mapc,.card,.gcard{border:3px solid #14121a!important}
+.ptitle,.mlogo{text-shadow:2px 2px 0 #14121a,-2px 2px 0 #14121a,2px -2px 0 #14121a,-2px -2px 0 #14121a}
+#hpBar{border:3px solid #14121a!important}
+#joy,#dash,#rev,#itemBtn{filter:drop-shadow(0 0 0 #14121a)}
+#carUnlock{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:8px;z-index:5;white-space:nowrap}
+#carUnlock.hide{display:none}
+#carUnlock .btn{font-size:14px;padding:6px 10px}
+.cuOk{background:#2ecc71;color:#fff;border:3px solid #14121a;border-radius:10px;padding:3px 10px;font-weight:900}
+#mStart:disabled{filter:grayscale(1);opacity:.6}
+.mstage{position:relative}

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>车手大作战</title>
+<link rel="stylesheet" href="style.css?v=33"><link rel="stylesheet" href="ui-v32.css?v=33"></head><body><div id="app">
+<canvas id="cv"></canvas>
+<div id="hud" class="hide">
+ <div id="hudTop"><div id="avatar"><canvas width="96" height="96"></canvas><span id="lvTag">Lv.1</span></div>
+  <div id="hpWrap"><div id="hpName">霓虹毒牙</div><div id="hpBar"><div id="hpLag"></div><div id="hpFill"></div><span id="hpTxt">100</span></div></div>
+  <div id="stats"><div class="chip">🚗 <b id="aliveN">8</b></div><div class="chip">💥 <b id="killN">0</b></div><div class="chip">⏱ <b id="timeN">0</b></div></div>
+  <button id="muteH" class="mute">🔊</button><button id="pauseBtn" aria-label="暂停">❚❚</button></div>
+ <div id="zoneWarn" class="hide">⚡ 电网收缩中</div>
+ <div id="joy"><div id="joyRing"></div><div id="knob"></div></div>
+ <div id="rev"><span>倒车</span></div>
+ <div id="dash"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="bg"/><circle id="dashCd" cx="50" cy="50" r="46" class="cd"/></svg><span>冲刺</span></div>
+ <div id="itemBtn" class="empty" title="道具（E）"><i></i><small>E</small></div>
+</div>
+<div id="intro" class="hide"></div>
+<div id="tutBox" class="hide"></div>
+<div id="menu" class="panel hide">
+ <div class="mtop"><button id="menuNick" class="mnick" aria-label="改昵称"><span class="mav">🏁</span><b id="nickTxt"></b><small id="mLv"></small><i>✏️</i></button><div class="mlogo"><span>车手</span>大作战</div><div class="mres"><span class="coinchip" id="menuCoins"></span><button id="muteM" class="mute">🔊</button></div></div>
+ <div class="mside"><button id="menuGarage" class="sbtn"><span>🔧</span><small>车库</small><i class="rdot hide" id="garDot"></i></button><button id="menuDC" class="sbtn"><span>📋</span><small>挑战</small><i class="rdot hide" id="dcDot"></i></button><button id="menuDaily" class="sbtn"><span>🎁</span><small>福利</small><i class="rdot hide" id="dailyDot"></i></button><button id="menuSet" class="sbtn"><span>⚙️</span><small>设置</small></button></div>
+ <div class="mcar"><button class="marr" id="mPrev" aria-label="上一辆">‹</button><div class="mstage" id="mStage"><canvas id="mCarCv" width="560" height="360"></canvas><div class="mname"><b id="mCarName"></b><small id="mCarType"></small><span id="mCarLv"></span></div><div class="mdots" id="mDots"></div></div><button class="marr" id="mNext" aria-label="下一辆">›</button></div>
+ <div class="mplay"><div class="modesel" id="modeSel"><button data-mode="brawl" class="on">🚗 乱斗</button><button data-mode="ring">⭕ 擂台</button><button data-mode="team">👥 队伍</button><button data-mode="race">🏁 竞速</button></div><button id="mStart" class="btn mstart">开始战斗</button></div>
+ <div id="cards" class="hide"></div><div id="auHint" class="hide">🔈 点击开启声音</div><div id="mGuide" class="hide"></div></div>
+<div id="maps" class="panel hide"><div class="ptitle">选择地图</div><div id="mapsSub" class="psub"></div><div id="mapList"></div><button class="btn ghost" id="mapsBack">← 返回</button></div>
+<div id="garage" class="panel hide"></div>
+<div id="daily" class="panel hide"></div><div id="dc" class="panel hide"></div><div id="revive" class="panel hide"></div>
+<div id="match" class="panel hide"></div>
+<div id="result" class="panel hide"><div class="rcard"><div id="rRank"></div><div id="rTitle"></div><div id="rStats"></div>
+ <div class="xpRow"><span id="rLv"></span><div class="xpBar"><div id="rXp"></div></div><span id="rXpTxt"></span></div>
+ <div id="rBoard"></div><div id="rShards"></div><button id="rDouble" class="btn adbtn hide">📺 看视频 碎片翻倍</button><div id="rHint" class="hide"></div><div id="hl" class="hide"><canvas id="hlCv" width="320" height="150"></canvas><div class="hlb"><b>💥 冲撞集锦</b><small id="hlTxt"></small><button class="btn sm ghost" id="hlDl" disabled>⬇ 下载</button><button class="btn sm ghost" id="hlShare" disabled>↗ 分享</button></div></div><div class="btns"><button id="again" class="btn">再来一局</button><button id="toGarage" class="btn ghost">车库</button><button id="back" class="btn ghost">菜单</button></div></div></div>
+<div id="pause" class="panel hide"><div class="rcard"><div class="ptitle">暂停</div><div class="col"><button class="btn" id="pResume">继续</button><button class="btn ghost" id="pSet">⚙ 设置</button><button class="btn ghost" id="pQuit">退出到菜单</button></div></div></div>
+<div id="settings" class="panel hide"><div class="rcard set"><div class="ptitle">设置</div>
+ <label class="srow2"><span>主音量</span><input type="range" id="sVol" min="0" max="100"><b id="sVolV"></b></label>
+ <label class="srow2"><span>音乐</span><input type="checkbox" id="s_music" class="sw"></label>
+ <label class="srow2"><span>音效</span><input type="checkbox" id="s_sfx" class="sw"></label>
+ <label class="srow2"><span>震动</span><input type="checkbox" id="s_vibrate" class="sw"></label>
+ <div class="srow2"><span>画质</span><div class="seg"><button data-q="auto">自动</button><button data-q="high">高</button><button data-q="low">低</button></div><small id="sQNow"></small></div>
+ <div class="col"><button class="btn ghost sm" id="sHelp">📖 操作说明</button><button class="btn ghost sm" id="sTut">重玩新手引导</button><button class="btn" id="sClose">完成</button></div></div></div>
+<div id="toast" class="hide"></div>
+<div id="loading" class="panel"><div class="hadv"><b>健康游戏忠告</b><p>抵制不良游戏，拒绝盗版游戏。</p><p>注意自我保护，谨防受骗上当。</p><p>适度游戏益脑，沉迷游戏伤身。</p><p>合理安排时间，享受健康生活。</p><small id="regNo">著作权登记号：登记中</small></div><div class="ldt">加载中…</div></div>
+</div><!-- 加载顺序：配置 → 参数 → 广告适配 → 核心 → 功能模块（各模块只包裹核心函数，顺序即依赖） -->
+<script src="config.js?v=33"></script><script src="tune.js?v=33"></script><script src="ads.js?v=33"></script><script src="game.js?v=33"></script>
+<script src="battle-extras.js?v=33"></script><script src="ui-shell.js?v=33"></script><script src="mode-team.js?v=33"></script><script src="map-hazards.js?v=33"></script><script src="skin-patterns.js?v=33"></script><script src="maps-plus.js?v=33"></script><script src="items-plus.js?v=33"></script><script src="mode-race.js?v=33"></script><script src="parts-plus.js?v=33"></script><script src="map-live.js?v=33"></script><script src="icons.js?v=33"></script><script src="style-new.js?v=33"></script><link rel="stylesheet" href="style-new.css?v=33"></body></html>
