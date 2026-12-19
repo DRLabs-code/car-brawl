@@ -1,6 +1,6 @@
 // 全量新画风美术引擎 v3：8 款原画车型（8 方向 + 精准车身蒙版 + 车灯/车轮动效）+ 9 张无缝手绘地图 + 27 套描边道具/地面贴花 + 统一 footY 前后遮挡
 (()=>{
-const V='?v=36';
+const V='?v=40';
 const BASE_PATH='sprites/slice/';
 const CAR_KEYS=['fang','sedan','beast','tyrant','pickup','truck','bus','van'];
 const MAP_KEYS=['site','junk','desert','ice','factory','highway','mudflat','alley','snow'];
@@ -224,7 +224,11 @@ drawFull=function(c2d,k,cs,i,x,y,sc,rl){
     const d8=dir8FromIdx16(i);
     const vis=CAR_VIS_SCALE[k]||1.12;
     const boost=sc>1.2?vis*1.12:vis;
-    drawSliceCarFrame(c2d,k,col,liv,d8,x,y+12*sc,FS*sc*boost,0);
+    const eq=cs&&cs.equip?Object.values(cs.equip).filter(Boolean):null;
+    const fsc=FS*sc*boost,fy=y+12*sc;
+    if(eq&&eq.length&&window.__drawSliceParts)window.__drawSliceParts(c2d,k,eq,d8,x,fy,fsc,0,'back',{roll:rl||0});
+    drawSliceCarFrame(c2d,k,col,liv,d8,x,fy,fsc,0);
+    if(eq&&eq.length&&window.__drawSliceParts)window.__drawSliceParts(c2d,k,eq,d8,x,fy,fsc,0,'front',{roll:rl||0});
     return;
   }
   return _origDrawFull(c2d,k,cs,i,x,y,sc,rl);
@@ -249,14 +253,19 @@ drawCar=function(c){
     if(!c.alive){
       const y=sy+Math.min(6,c.deadT*20);
       ctx.save();ctx.filter='brightness(0.55) saturate(0.4)';
+      if(c.eq&&c.eq.length&&window.__drawSliceParts)window.__drawSliceParts(ctx,c.k,c.eq,d8,sx,y,sc,0,'back',{roll:c.roll||0});
       drawSliceCarFrame(ctx,c.k,col,liv,d8,sx,y,sc,0);
+      if(c.eq&&c.eq.length&&window.__drawSliceParts)window.__drawSliceParts(ctx,c.k,c.eq,d8,sx,y,sc,0,'front',{roll:c.roll||0});
       ctx.restore();
       return;
     }
     const bx=sx+c.sus.px,by=sy+c.sus.py+c.bump;
     const lean=Math.abs(c.steer)>0.2&&spd>2?c.steer*0.032:0;
+    const pOpts={roll:c.roll||0,boosting:c.dash>0||(c.boostT||0)>0};
+    if(c.eq&&c.eq.length&&window.__drawSliceParts)window.__drawSliceParts(ctx,c.k,c.eq,d8,bx,by,sc,lean,'back',pOpts);
     drawSliceCarFrame(ctx,c.k,col,liv,d8,bx,by,sc,lean);
-    drawWheelCues(ctx,d8,bx,by,sc,c.roll||0,c.steer||0,spd);
+    if(!c.eq||!c.eq.some(id=>PARTS[id]&&PARTS[id].slot==='tire'))drawWheelCues(ctx,d8,bx,by,sc,c.roll||0,c.steer||0,spd);
+    if(c.eq&&c.eq.length&&window.__drawSliceParts)window.__drawSliceParts(ctx,c.k,c.eq,d8,bx,by,sc,lean,'front',pOpts);
     if(c.rev||c.brake)drawSliceTailLights(ctx,c,bx-sx,by-sy);
     if(c.flash>0){
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(0.65,c.flash*5);
