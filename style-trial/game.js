@@ -1,3 +1,4 @@
+const BATTLE_ZOOM=0.78;
 'use strict';
 // ================= 常量 / 数据 =================
 const K=16;                    // 等距投影：1 世界单位 → 屏幕 x 16px（2:1 菱形）
@@ -244,7 +245,8 @@ const MAPS={
  desert:{name:'沙漠',en:'DESERT',desc:'岩石 · 仙人掌 · 软沙扬尘',tiles:['#ebcd8e','#e4c381'],line:'#d5b06a',speck:['#d9b56f','#f5dfab'],out:['#dcab62','#e4b870','#c99a52'],rail:['#8b5a2b','#c9a070'],paint:'#ffffffaa',logo:'DUNE',obst:['rock','cactus'],zone:{k:'sand',name:'软沙',n:6,r:[3.5,6]},dust:'#f2dba2',deco:'desert',shape:'狭长峡谷 · 中部窄口 · 两侧高台',poly:[[-60,-6],[-46,-18],[-22,-16],[-8,-10],[8,-10],[24,-18],[48,-16],[62,-2],[50,14],[26,16],[8,9],[-8,9],[-26,18],[-50,14]],walls:[[0,-1,0,1,'rock']],mesas:[[-38,0,9],[38,0,9]],zc:[0,5]}};
 const MAPK=Object.keys(MAPS);
 let AR=38,MAP=MAPS.site,mapKey='site',floor,skid,skx,FSC=1,props=[],gzones=[];
-const arenaR=n=>MODE==='ring'?(n>=8?28:n>=6?24:20):n>=8?66:n>=6?54:38;            // 半径当量：4 车=第一版面积；6 车≈2 倍；8 车≈3 倍
+const ARENA_MUL=1.4;
+const arenaR=n=>ARENA_MUL*(MODE==='ring'?(n>=8?28:n>=6?24:20):n>=8?66:n>=6?54:38);            // 半径当量：4 车=第一版面积；6 车≈2 倍；8 车≈3 倍
 // ---- 多边形工具 ----
 let POLY=[],ZC=[0,0],ZPOLY=[],SC=1,GRID=null;
 function inPoly(P,x,z){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)o=!o}return o}
@@ -540,12 +542,12 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=MAP.out[0];ctx
  // 冲刺镜头：先推近 80ms，再拉远 200ms，保持，结束后 300ms 回位
  const de=time-dashFxT,dOn=player&&player.dash>0;let zt=1;if(de>=0&&de<.08)zt=1+F.zoomIn*(de/.08);else if(dOn)zt=1-F.zoomOut*Math.min(1,(de-.08)/.2);camZ+=(zt-camZ)*(de>=0&&de<.08?1:1-Math.exp(-(dOn?10:7)*rdt));
  let shx=0,shy=0;if(shake>0){const a=FEEL.shakeMax*Math.pow(Math.min(1,shake/14),2);shx=rnd(-1,1)*a;shy=rnd(-1,1)*a}
- if(!(camZ>=.8&&camZ<=1.1))camZ=1;ctx.setTransform(DPR*Z*camZ,0,0,DPR*Z*camZ,DPR*(W/2+shx),DPR*(H/2+shy+H*.04));ctx.translate(-camX,-camY);
+ if(!(camZ>=.8&&camZ<=1.1))camZ=1;ctx.setTransform(DPR*Z*camZ*BATTLE_ZOOM,0,0,DPR*Z*camZ*BATTLE_ZOOM,DPR*(W/2+shx),DPR*(H/2+shy+H*.04));ctx.translate(-camX,-camY);
  ctx.drawImage(floor,-floor.ox/FSC,-floor.oy/FSC,floor.width/FSC,floor.height/FSC);ctx.drawImage(skid,-floor.ox/FSC,-floor.oy/FSC,skid.width/FSC,skid.height/FSC);
  const fence=zoneR<AR-.3;
  if(MODE==='ring')ringUnder();else if(fence){ctx.save();ctx.beginPath();ctx.rect(-6000,-6000,12000,12000);ZPOLY.forEach((q,i)=>{const p=iso(q[0],q[1]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fillStyle='rgba(40,20,90,0.38)';ctx.fill('evenodd');ctx.restore();drawFencePoly(true)}
  const list=RL;list.length=0;for(const p of props){if(p.baked)continue;p._d=p.type==='rail'?(p.nx+p.nz>0?1e9:-1e9):iso(p.x,p.z)[1];list.push(p)}for(const c of cars){c._d=iso(c.x,c.z)[1];list.push(c)}list.sort(byD);// 复用数组，不再每帧分配包装对象
- for(const c of cars){const [sx,sy]=iso(c.x,c.z);shadow(sx+4,sy+4,46,25,c.alive?.5:.3)}
+ for(const c of cars){const [sx,sy]=iso(c.x,c.z);shadow(sx+4,sy+4,46*0.74,25*0.74,c.alive?.5:.3)}
 
  if(player&&player.alive){const[sx,sy]=iso(player.x,player.z);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.globalAlpha=.8+.2*Math.sin(time*8);ctx.beginPath();ctx.ellipse(sx,sy,42,21,0,0,7);ctx.stroke();ctx.globalAlpha=1}
  for(const it of list){if(it.isP===undefined)drawProp(it);else drawCar(it)}

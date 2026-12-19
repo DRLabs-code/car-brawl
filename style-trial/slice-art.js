@@ -44,6 +44,7 @@ const CAR_AY=0.64;
 
 // 各车型基础视觉缩放（与车型真实体量一致）
 const CAR_VIS_SCALE={fang:1.10,sedan:1.08,beast:1.14,tyrant:1.22,pickup:1.18,truck:1.30,bus:1.34,van:1.14};
+const BATTLE_CAR_MUL=0.74, PROP_MUL=0.8;
 
 // 8 方向通用轮毂微光位（严格限制在轮毂内部）
 const WHEEL_8={
@@ -140,7 +141,7 @@ function drawCarAO(c2d,k,x,y,h){
   const fx=Math.sin(h),fz=Math.cos(h);
   const dx=fx-fz,dy=(fx+fz)*0.5;
   const ang=Math.atan2(dy,dx);
-  const mul=CAR_VIS_SCALE[k]||1.1;
+  const mul=(CAR_VIS_SCALE[k]||1.1)*BATTLE_CAR_MUL;
   const rx=54*mul,ry=25*mul;
   c2d.save();
   c2d.translate(x,y+2);
@@ -184,31 +185,31 @@ function drawSliceTailLights(c2d,c,ox,oy){
   const meta=CAR_META[c.k];
   const spec=meta&&meta[String(d8)];
   if(!spec)return;
-  const sc=FS*(CAR_VIS_SCALE[c.k]||1.1);
+  const sc=FS*(CAR_VIS_SCALE[c.k]||1.1)*BATTLE_CAR_MUL;
   // 锚点从 0.58 移到 0.64 的垂直补偿 (-0.06 * 288 = -17.3)
   const dyCorr=-17.3*sc;
   c2d.save();
   for(const [tx,ty] of spec.brake||[]){
     const x=bx+tx*sc,y=by+ty*sc+dyCorr;
-    const R=19;
+    const R=19*BATTLE_CAR_MUL;
     const g=c2d.createRadialGradient(x,y,1,x,y,R);
     g.addColorStop(0,'rgba(255,38,32,.95)');
     g.addColorStop(0.45,'rgba(255,22,18,.45)');
     g.addColorStop(1,'rgba(255,0,0,0)');
     c2d.fillStyle=g;c2d.beginPath();c2d.arc(x,y,R,0,Math.PI*2);c2d.fill();
-    c2d.fillStyle='#ff2626';c2d.beginPath();c2d.ellipse(x,y,5.5,3.5,0,0,Math.PI*2);c2d.fill();
-    c2d.fillStyle='#ffe2d8';c2d.beginPath();c2d.ellipse(x,y,2.8,1.7,0,0,Math.PI*2);c2d.fill();
+    c2d.fillStyle='#ff2626';c2d.beginPath();c2d.ellipse(x,y,5.5*BATTLE_CAR_MUL,3.5*BATTLE_CAR_MUL,0,0,Math.PI*2);c2d.fill();
+    c2d.fillStyle='#ffe2d8';c2d.beginPath();c2d.ellipse(x,y,2.8*BATTLE_CAR_MUL,1.7*BATTLE_CAR_MUL,0,0,Math.PI*2);c2d.fill();
   }
   if(c.rev){
     for(const [rx,ry] of spec.rev||[]){
       const x=bx+rx*sc,y=by+ry*sc+dyCorr;
-      const R=17;
+      const R=17*BATTLE_CAR_MUL;
       const g=c2d.createRadialGradient(x,y,1,x,y,R);
       g.addColorStop(0,'rgba(255,255,255,.98)');
       g.addColorStop(0.45,'rgba(215,245,255,.55)');
       g.addColorStop(1,'rgba(255,255,255,0)');
       c2d.fillStyle=g;c2d.beginPath();c2d.arc(x,y,R,0,Math.PI*2);c2d.fill();
-      c2d.fillStyle='#ffffff';c2d.beginPath();c2d.ellipse(x,y,4.2,2.8,0,0,Math.PI*2);c2d.fill();
+      c2d.fillStyle='#ffffff';c2d.beginPath();c2d.ellipse(x,y,4.2*BATTLE_CAR_MUL,2.8*BATTLE_CAR_MUL,0,0,Math.PI*2);c2d.fill();
     }
   }
   c2d.restore();
@@ -242,7 +243,7 @@ drawCar=function(c){
     const d8=dir8FromHeading(c.h);
     const col=c.isP?((save.cars[c.k]&&save.cars[c.k].paint&&save.cars[c.k].paint.color)||'gray'):c._sliceCol;
     const liv=c.isP?((save.cars[c.k]&&save.cars[c.k].paint&&save.cars[c.k].paint.livery)||''):'';
-    const sc=FS*(CAR_VIS_SCALE[c.k]||1.1);
+    const sc=FS*(CAR_VIS_SCALE[c.k]||1.1)*BATTLE_CAR_MUL;
     const spd=Math.hypot(c.vx||0,c.vz||0);
     drawCarAO(ctx,c.k,sx,sy,c.h);
     if(!c.alive){
@@ -372,6 +373,7 @@ buildFloor=function(){
   // ⑤ 各主题外围标志性手绘原画布景
   const stamp=(im,wx,wz,wPx)=>{
     if(!im||!im.complete)return;
+    const k=SC||1;wx*=k;wz*=k;
     const [px,py]=iso(wx,wz),sc=wPx/im.width,dw=im.width*sc,dh=im.height*sc;
     const g=x.createRadialGradient(px,py+2,dw*0.1,px,py+2,dw*0.5);
     g.addColorStop(0,'rgba(18,15,12,.36)');g.addColorStop(1,'rgba(18,15,12,0)');
@@ -430,34 +432,34 @@ drawProp=function(p){
   const t=p.type,mk=mapKey;
   if(t==='barrel'||t==='xbarrel'){
     const im=(t==='xbarrel'||sd<0.55)?PROP_IMG.barrel_red:PROP_IMG.barrel_blue;
-    const w=44*s;
+    const w=44*s*PROP_MUL;
     if(drawImgProp(im,w,0.92,w*0.56,w*0.26,t==='xbarrel'))return;
   }
   if(t==='block'){
-    let im,w=90*s;
-    if(mk==='factory'){im=sd<0.5?PROP_IMG.steel_crate:PROP_IMG.machine;w=sd<0.5?92*s:110*s}
-    else if(mk==='ice'||mk==='snow'){im=sd<0.5?PROP_IMG.snowbank:PROP_IMG.igloo;w=98*s}
-    else if(mk==='alley'){im=sd<0.45?PROP_IMG.dumpster:sd<0.78?PROP_IMG.crates_stack:PROP_IMG.barricade;w=96*s}
+    let im,w=90*s*PROP_MUL;
+    if(mk==='factory'){im=sd<0.5?PROP_IMG.steel_crate:PROP_IMG.machine;w=(sd<0.5?92*s:110*s)*PROP_MUL}
+    else if(mk==='ice'||mk==='snow'){im=sd<0.5?PROP_IMG.snowbank:PROP_IMG.igloo;w=98*s*PROP_MUL}
+    else if(mk==='alley'){im=sd<0.45?PROP_IMG.dumpster:sd<0.78?PROP_IMG.crates_stack:PROP_IMG.barricade;w=96*s*PROP_MUL}
     else{
-      if(sd<0.24){im=PROP_IMG.crates_stack;w=90*s}
-      else if(sd<0.46){im=PROP_IMG.crate;w=84*s}
-      else if(sd<0.68){im=PROP_IMG.dumpster;w=100*s}
-      else if(sd<0.86){im=PROP_IMG.cinderblocks;w=92*s}
-      else{im=PROP_IMG.barricade;w=90*s}
+      if(sd<0.24){im=PROP_IMG.crates_stack;w=90*s*PROP_MUL}
+      else if(sd<0.46){im=PROP_IMG.crate;w=84*s*PROP_MUL}
+      else if(sd<0.68){im=PROP_IMG.dumpster;w=100*s*PROP_MUL}
+      else if(sd<0.86){im=PROP_IMG.cinderblocks;w=92*s*PROP_MUL}
+      else{im=PROP_IMG.barricade;w=90*s*PROP_MUL}
     }
     if(drawImgProp(im,w,0.88,w*0.48,w*0.23,false))return;
   }
   if(t==='cone'){
     const im=(mk==='highway'||sd<0.5)?PROP_IMG.cones:PROP_IMG.barricade;
-    const w=62*s;
+    const w=62*s*PROP_MUL;
     if(drawImgProp(im,w,0.90,w*0.48,w*0.22,false))return;
   }
-  if(t==='tires'){const w=82*s;if(drawImgProp(PROP_IMG.tires,w,0.88,w*0.50,w*0.24,false))return}
-  if(t==='scrap'){const im=sd<0.55?PROP_IMG.wreck:PROP_IMG.scrap;const w=sd<0.55?112*s:96*s;if(drawImgProp(im,w,0.86,w*0.50,w*0.24,false))return}
-  if(t==='rock'){const im=(mk==='ice'||mk==='snow')?PROP_IMG.snowbank:PROP_IMG.rock;const w=92*s;if(drawImgProp(im,w,0.88,w*0.50,w*0.24,false))return}
-  if(t==='cactus'){const w=62*s;if(drawImgProp(PROP_IMG.cactus,w,0.92,w*0.42,w*0.20,false))return}
-  if(t==='bush'){const w=78*s;if(drawImgProp(PROP_IMG.bush,w,0.88,w*0.48,w*0.22,false))return}
-  if(t==='pine'){const w=96*s;if(drawImgProp(PROP_IMG.pine,w,0.92,w*0.42,w*0.20,false))return}
+  if(t==='tires'){const w=82*s*PROP_MUL;if(drawImgProp(PROP_IMG.tires,w,0.88,w*0.50,w*0.24,false))return}
+  if(t==='scrap'){const im=sd<0.55?PROP_IMG.wreck:PROP_IMG.scrap;const w=(sd<0.55?112*s:96*s)*PROP_MUL;if(drawImgProp(im,w,0.86,w*0.50,w*0.24,false))return}
+  if(t==='rock'){const im=(mk==='ice'||mk==='snow')?PROP_IMG.snowbank:PROP_IMG.rock;const w=92*s*PROP_MUL;if(drawImgProp(im,w,0.88,w*0.50,w*0.24,false))return}
+  if(t==='cactus'){const w=62*s*PROP_MUL;if(drawImgProp(PROP_IMG.cactus,w,0.92,w*0.42,w*0.20,false))return}
+  if(t==='bush'){const w=78*s*PROP_MUL;if(drawImgProp(PROP_IMG.bush,w,0.88,w*0.48,w*0.22,false))return}
+  if(t==='pine'){const w=96*s*PROP_MUL;if(drawImgProp(PROP_IMG.pine,w,0.92,w*0.42,w*0.20,false))return}
   return _origDrawProp(p);
 };
 
