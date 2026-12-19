@@ -74,7 +74,9 @@ const STATS={hp:'血量',mass:'重量',spd:'速度',acc:'加速',turn:'操控',d
 const PT_MAX=6,PT_PCT=.03,UNI={w:1,b:2,p:3,g:4},MAXLV=20,need=lv=>50+25*(lv-1);
 const ZMUL={front:.6,side:1.5,rear:1.2};
 // ================= 存档（版本号 + 损坏容错）=================
-const SAVE_KEY='car_brawl_trial_v4_save',SAVE_V=2;
+const UNLOCK_ALL=new URLSearchParams(location.search).get('unlock')==='all';window.__unlockAll=UNLOCK_ALL;
+const SAVE_KEY=UNLOCK_ALL?'car_brawl_trial_v4_unlock_all':'car_brawl_trial_v4_save',SAVE_V=2;
+if(UNLOCK_ALL){try{const u=JSON.parse(localStorage.getItem('car_brawl_trial_v4_unlock_all_cars')||'{}');u.own=Object.assign({},u.own,{pickup:true,truck:true,bus:true,van:true});localStorage.setItem('car_brawl_trial_v4_unlock_all_cars',JSON.stringify(u))}catch(e){}}
 const clampInt=(v,a,b,d)=>{v=Math.floor(Number(v));return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const defCar=()=>({lv:1,xp:0,pts:{hp:0,mass:0,spd:0,acc:0,turn:0,dmg:0},equip:{front:null,armor:null,engine:null,tire:null},paint:{color:'gray',livery:null}});
 const defSave=()=>({v:SAVE_V,cars:{tyrant:defCar(),fang:defCar(),beast:defCar()},shards:{},owned:{},uni:0,coins:0,colors:{gray:true},livs:{},tutorialDone:true,nick:'',

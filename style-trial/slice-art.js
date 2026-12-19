@@ -219,8 +219,8 @@ function drawSliceTailLights(c2d,c,ox,oy){
 const _origDrawFull=drawFull;
 drawFull=function(c2d,k,cs,i,x,y,sc,rl){
   if(CAR_IMG[k]&&CAR_IMG[k].complete){
-    const col=(cs&&cs.paint&&cs.paint.color)||'gray';
-    const liv=(cs&&cs.paint&&cs.paint.livery)||'';
+    let col=(cs&&cs.paint&&cs.paint.color)||'gray',liv=(cs&&cs.paint&&cs.paint.livery)||'';
+    const pv=window.__pv&&window.__pv();if(pv&&pv.k===k&&cs===save.cars[k]){if(pv.t==='color')col=pv.id;else liv=pv.id}
     const d8=dir8FromIdx16(i);
     const vis=CAR_VIS_SCALE[k]||1.12;
     const boost=sc>1.2?vis*1.12:vis;
@@ -484,4 +484,13 @@ Promise.all(jobs).then(()=>{
     if(typeof menuCar==='function')menuCar();
   }
 });
+// v5: ?unlock=all 全解锁试玩（独立存档键，不影响普通进度）
+if(window.__unlockAll){
+  save.coins=99999;save.uni=999;
+  for(const c in COLORS)save.colors[c]=true;
+  for(const l in LIVS)save.livs[l]=true;
+  for(const id in PARTS){save.owned[id]=true;save.shards[id]=99}
+  for(const k of KEYS){const cs=save.cars[k]||(save.cars[k]=defCar());if(cs.lv<10)cs.lv=10}
+  persist();
+}
 })();

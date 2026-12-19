@@ -278,3 +278,11 @@
 #result .rcard *:not(.btn):not(.adbtn):not(.brow){color:#14121a}
 #result .rstat,#result .rstat *{color:#fff!important}
 #result .btn.adbtn{color:#14121a!important}
+
+/* v5: 车库浅灰小字加深为石板灰 */
+#garage .gtag{color:#334155!important;opacity:1!important}
+#garage .gnum{color:#334155!important;opacity:1!important}
+#garage .lth,#garage .ltabs .lth{color:#334155!important;opacity:1!important}
+#garage .rnbtn small,#garage .gleft small{color:#475569!important;opacity:1!important}
+#garage .gcn,#garage .gocraft em{color:#334155!important;opacity:1!important}
+#garage .lack{color:#475569!important;opacity:1!important}

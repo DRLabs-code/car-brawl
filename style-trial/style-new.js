@@ -22,7 +22,7 @@ const _cs=carStats;carStats=function(k,cs){const o=_cs(k,cs);const b=CARS[k];if(
 for(const k of KEYS)if(!save.cars[k])save.cars[k]=defCar();
 
 // ---- 2. 特殊车型解锁（独立存档键，支持金币或激励广告）----
-const UK='car_brawl_trial_v2_unlock';let U={own:{},ads:{}};
+const UK=window.__unlockAll?'car_brawl_trial_v4_unlock_all_cars':'car_brawl_trial_v2_unlock';let U={own:{},ads:{}};
 try{U=Object.assign(U,JSON.parse(localStorage.getItem(UK)||'{}'))}catch(e){}
 const usave=()=>{try{localStorage.setItem(UK,JSON.stringify(U))}catch(e){}};
 const owned=k=>!SPECIAL[k]||!!U.own[k];
