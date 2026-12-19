@@ -286,3 +286,6 @@
 #garage .rnbtn small,#garage .gleft small{color:#475569!important;opacity:1!important}
 #garage .gcn,#garage .gocraft em{color:#334155!important;opacity:1!important}
 #garage .lack{color:#475569!important;opacity:1!important}
+
+/* v7: 火炮手绘图标 */
+.ic[title^="火炮"] i{background-image:url('sprites/slice/part_cannon_icon.png?v=41')!important;background-size:86% 86%!important;background-position:center!important;background-repeat:no-repeat!important}
