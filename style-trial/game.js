@@ -73,7 +73,7 @@ const STATS={hp:'血量',mass:'重量',spd:'速度',acc:'加速',turn:'操控',d
 const PT_MAX=6,PT_PCT=.03,UNI={w:1,b:2,p:3,g:4},MAXLV=20,need=lv=>50+25*(lv-1);
 const ZMUL={front:.6,side:1.5,rear:1.2};
 // ================= 存档（版本号 + 损坏容错）=================
-const SAVE_KEY='car_brawl_trial_v3_save',SAVE_V=2;
+const SAVE_KEY='car_brawl_trial_v4_save',SAVE_V=2;
 const clampInt=(v,a,b,d)=>{v=Math.floor(Number(v));return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const defCar=()=>({lv:1,xp:0,pts:{hp:0,mass:0,spd:0,acc:0,turn:0,dmg:0},equip:{front:null,armor:null,engine:null,tire:null},paint:{color:'gray',livery:null}});
 const defSave=()=>({v:SAVE_V,cars:{tyrant:defCar(),fang:defCar(),beast:defCar()},shards:{},owned:{},uni:0,coins:0,colors:{gray:true},livs:{},tutorialDone:true,nick:'',
@@ -544,15 +544,14 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=MAP.out[0];ctx
  ctx.drawImage(floor,-floor.ox/FSC,-floor.oy/FSC,floor.width/FSC,floor.height/FSC);ctx.drawImage(skid,-floor.ox/FSC,-floor.oy/FSC,skid.width/FSC,skid.height/FSC);
  const fence=zoneR<AR-.3;
  if(MODE==='ring')ringUnder();else if(fence){ctx.save();ctx.beginPath();ctx.rect(-6000,-6000,12000,12000);ZPOLY.forEach((q,i)=>{const p=iso(q[0],q[1]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fillStyle='rgba(40,20,90,0.38)';ctx.fill('evenodd');ctx.restore();drawFencePoly(true)}
- const list=RL;list.length=0;for(const p of props){if(p.baked)continue;p._d=p.type==='rail'?(p.nx+p.nz>0?1e9:-1e9):p.x+p.z;list.push(p)}for(const c of cars){c._d=c.x+c.z;list.push(c)}list.sort(byD);// 复用数组，不再每帧分配包装对象
+ const list=RL;list.length=0;for(const p of props){if(p.baked)continue;p._d=p.type==='rail'?(p.nx+p.nz>0?1e9:-1e9):iso(p.x,p.z)[1];list.push(p)}for(const c of cars){c._d=iso(c.x,c.z)[1];list.push(c)}list.sort(byD);// 复用数组，不再每帧分配包装对象
  for(const c of cars){const [sx,sy]=iso(c.x,c.z);shadow(sx+4,sy+4,46,25,c.alive?.5:.3)}
 
- if(player&&player.alive){const[sx,sy]=iso(player.x,player.z);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.globalAlpha=.8+.2*Math.sin(time*8);ctx.beginPath();ctx.ellipse(sx,sy,42,21,0,0,7);ctx.stroke();ctx.globalAlpha=1;
+ if(player&&player.alive){const[sx,sy]=iso(player.x,player.z);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.globalAlpha=.8+.2*Math.sin(time*8);ctx.beginPath();ctx.ellipse(sx,sy,42,21,0,0,7);ctx.stroke();ctx.globalAlpha=1}
  for(const it of list){if(it.isP===undefined)drawProp(it);else drawCar(it)}
  if(fence&&MODE!=='ring')drawFencePoly(false);
  drawParts();for(const q of TLQ)tailLights(...q);TLQ.length=0;drawTags();drawFts();
  if(tut&&tut.step===3){const d=cars[1],[sx,sy]=iso(d.x,d.z),b=Math.sin(time*6)*6;ctx.font='900 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#1b1420';ctx.strokeText('撞它侧面 ↓',sx,sy-110+b);ctx.fillStyle='#7df9ff';ctx.fillText('撞它侧面 ↓',sx,sy-110+b)}
-  }
  ctx.setTransform(DPR,0,0,DPR,0,0);if(player&&player.dash>0&&!paused)speedLines();if(DBG&&player){ctx.font='12px monospace';ctx.textAlign='left';ctx.fillStyle='#0008';ctx.fillRect(8,H-92,250,84);ctx.fillStyle='#7f7';[`fwd ${player.fwd.toFixed(1)}/${player.spd.toFixed(1)}  lat ${Math.hypot(player.vx,player.vz).toFixed(1)}`,`steer ${player.steer.toFixed(2)}  yaw ${(player.yr||0).toFixed(2)}`,`dash ${Math.max(0,player.dash).toFixed(2)}  cd ${Math.max(0,player.dcd).toFixed(2)}`,`camZ ${camZ.toFixed(3)}  shake ${shake.toFixed(1)}`,`joy ${jx.toFixed(2)},${jy.toFixed(2)}`].forEach((t,i)=>ctx.fillText(t,14,H-74+i*15))}if(hitstop>0.07){ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fillRect(0,0,W,H)}
  if(player&&player.alive&&fence&&sdist(ZPOLY,player.x,player.z).s>.3){ctx.strokeStyle='rgba(125,249,255,.5)';ctx.lineWidth=16;ctx.strokeRect(0,0,W,H)}}
 function drawFencePoly(back){// 外法线朝向镜头外的边先画（背面），其余后画
