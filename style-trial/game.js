@@ -73,7 +73,7 @@ const STATS={hp:'血量',mass:'重量',spd:'速度',acc:'加速',turn:'操控',d
 const PT_MAX=6,PT_PCT=.03,UNI={w:1,b:2,p:3,g:4},MAXLV=20,need=lv=>50+25*(lv-1);
 const ZMUL={front:.6,side:1.5,rear:1.2};
 // ================= 存档（版本号 + 损坏容错）=================
-const SAVE_KEY='carbrawl_save',SAVE_V=2;
+const SAVE_KEY='car_brawl_trial_v2_save',SAVE_V=2;
 const clampInt=(v,a,b,d)=>{v=Math.floor(Number(v));return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const defCar=()=>({lv:1,xp:0,pts:{hp:0,mass:0,spd:0,acc:0,turn:0,dmg:0},equip:{front:null,armor:null,engine:null,tire:null},paint:{color:'gray',livery:null}});
 const defSave=()=>({v:SAVE_V,cars:{tyrant:defCar(),fang:defCar(),beast:defCar()},shards:{},owned:{},uni:0,coins:0,colors:{gray:true},livs:{},tutorialDone:false,nick:'',
@@ -97,7 +97,7 @@ function sanitize(o){const d=defSave();if(!o||typeof o!=='object'||!o.cars)throw
  if(typeof s.vol==='number'&&isFinite(s.vol))d.settings.vol=Math.max(0,Math.min(1,s.vol));['mute','music','sfx','vibrate'].forEach(k=>{if(typeof s[k]==='boolean')d.settings[k]=s[k]});
  if(['auto','high','low'].includes(s.quality))d.settings.quality=s.quality;if(['easy','normal','hard'].includes(s.diff))d.settings.diff=s.diff;return d}
 let saveWarn='';
-function loadSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('carbrawl_save_v1')}catch(e){return defSave()}
+function loadSave(){let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){return defSave()}
  if(!raw)return defSave();try{return sanitize(JSON.parse(raw))}catch(e){try{localStorage.setItem(SAVE_KEY+'_corrupt_'+Date.now(),raw)}catch(_){}saveWarn='存档损坏，已备份并重置为新存档';return defSave()}}
 let save=loadSave();
 function persist(){try{save.v=SAVE_V;localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}persist();
@@ -127,7 +127,7 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 const iso=(x,z)=>[(x-z)*K,(x+z)*K/2];
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const BASE={},PAINT={},WHL={},LAYI={},WHITE={},DARK={},SKIN=new Map();
-const LINES={},LSPLIT={},ASSET_V=12;
+const LINES={},LSPLIT={},ASSET_V=20;
 function splitLines(k){if(LSPLIT[k])return LSPLIT[k];const im=LINES[k],w=im.width,h=im.height,mk=()=>{const c=mkC(w,h);return[c,c.getContext('2d')]};const[s0,x0]=mk();x0.drawImage(im,0,0);const D=x0.getImageData(0,0,w,h),Hh=new ImageData(w,h),Dd=new ImageData(w,h);
  for(let i=0;i<D.data.length;i+=4){if(!D.data[i+3])continue;const T=D.data[i]>128?Hh:Dd;for(let j=0;j<4;j++)T.data[i+j]=D.data[i+j]}
  const[d,dx]=mk(),[hc,hx]=mk(),[dl,lx]=mk();dx.putImageData(Dd,0,0);hx.putImageData(Hh,0,0);lx.putImageData(Dd,0,0);lx.globalCompositeOperation='source-in';lx.fillStyle='#7a7290';lx.fillRect(0,0,w,h);
@@ -568,11 +568,21 @@ function drawCar(c){const [sx,sy]=iso(c.x,c.z),i=frameOf(c.h),st=c.steer>.3?2:c.
  if(c.flash>0){ctx.globalAlpha=Math.min(1,c.flash*8);drawHalf(ctx,WHITE[c.k],i,bx,by);ctx.globalAlpha=1;c.flash-=1/60}}
 const TLQ=[];
 const TAIL={tyrant:[2.3,.9,1.5],fang:[2.2,.85,1.0],beast:[2.0,.9,1.45]};
-function tailLights(c,ox,oy){const[tz,tx,ty]=TAIL[c.k],fx=Math.sin(c.h),fz=Math.cos(c.h),lx=Math.cos(c.h),lz=-Math.sin(c.h),pts=[];
- for(const s of[-1,1]){const wx=c.x-fx*tz+lx*s*tx,wz=c.z-fz*tz+lz*s*tx,p=iso(wx,wz);pts.push([p[0]+ox,p[1]+oy-ty*HK,(wx-c.x)*(fx)+(wz-c.z)*fz])}
- const vis=fx+fz<.35;if(!vis)return;// 车尾朝镜头时才看得到
- ctx.save();for(const[x,y] of pts){const R=c.rev?14:11,g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,40,40,.75)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
-  ctx.fillStyle='#1b1420';ctx.fillRect(x-5,y-3.5,10,7);ctx.fillStyle='#ff2a2a';ctx.fillRect(x-4,y-2.5,8,5);ctx.fillStyle=c.rev?'#fff':'#ffb0b0';ctx.fillRect(x-1.5,y-1.5,3,3)}ctx.restore()}
+function tailLights(c,ox,oy){const[tz,tx,ty]=TAIL[c.k]||[2.1,.75,.95],fx=Math.sin(c.h),fz=Math.cos(c.h),lx=Math.cos(c.h),lz=-Math.sin(c.h),pts=[],rpts=[];
+ const vis=fx+fz<.6;if(!vis)return;// 车尾朝镜头时才看得到
+ for(const s of[-1,1]){const wx=c.x-fx*tz+lx*s*tx,wz=c.z-fz*tz+lz*s*tx,p=iso(wx,wz);pts.push([p[0]+ox,p[1]+oy-ty*HK]);
+  if(c.rev){const rx=c.x-fx*tz+lx*s*(tx*.52),rz=c.z-fz*tz+lz*s*(tx*.52),rp=iso(rx,rz);rpts.push([rp[0]+ox,rp[1]+oy-ty*HK])}}
+ ctx.save();
+ // 刹车红灯（刹车或倒车均亮起）
+ for(const[x,y] of pts){const R=16,g=ctx.createRadialGradient(x,y,1,x,y,R);g.addColorStop(0,'rgba(255,36,36,.92)');g.addColorStop(.55,'rgba(255,30,30,.38)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+  ctx.fillStyle='#14121a';ctx.beginPath();ctx.roundRect(x-6.5,y-4.5,13,9,3);ctx.fill();
+  ctx.fillStyle='#ff2424';ctx.beginPath();ctx.roundRect(x-5,y-3,10,6,2);ctx.fill();
+  ctx.fillStyle='#ffd0d0';ctx.fillRect(x-2.5,y-1.5,5,3)}
+ // 倒车白灯（仅倒车时亮起，位于刹车灯内侧）
+ for(const[x,y] of rpts){const R=15,g=ctx.createRadialGradient(x,y,1,x,y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.55,'rgba(215,245,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+  ctx.fillStyle='#14121a';ctx.beginPath();ctx.roundRect(x-5,y-4,10,8,2.5);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(x-3.5,y-2.5,7,5,1.5);ctx.fill()}
+ ctx.restore()}
 function fitText(t,max){if(ctx.measureText(t).width<=max)return t;const a=[...t];while(a.length>1&&ctx.measureText(a.join('')+'…').width>max)a.pop();return a.join('')+'…'}
 function drawTags(){const tg=[];for(const c of cars){if(!c.alive)continue;const[sx,sy]=iso(c.x,c.z);tg.push({c,x:sx,y:sy-92})}
  tg.sort((a,b)=>a.y-b.y);for(let i=0;i<tg.length;i++)for(let j=0;j<i;j++){const A=tg[i],B=tg[j];if(Math.abs(A.x-B.x)<74&&Math.abs(A.y-B.y)<24)A.y=Math.min(A.y,B.y-24)}// 简单防重叠：上推
