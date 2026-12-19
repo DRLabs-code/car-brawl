@@ -1,6 +1,6 @@
 // 全量新画风美术引擎 v3：8 款原画车型（8 方向 + 精准车身蒙版 + 车灯/车轮动效）+ 9 张无缝手绘地图 + 27 套描边道具/地面贴花 + 统一 footY 前后遮挡
 (()=>{
-const V='?v=41';
+const V='?v=42';
 const BASE_PATH='sprites/slice/';
 const CAR_KEYS=['fang','sedan','beast','tyrant','pickup','truck','bus','van'];
 const MAP_KEYS=['site','junk','desert','ice','factory','highway','mudflat','alley','snow'];
