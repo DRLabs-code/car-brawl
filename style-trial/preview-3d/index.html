@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>车手大作战 · 3D 卡通粗描边跑车样板</title>
+<style>
+  :root {
+    --bg: #f3ede0;
+    --panel: rgba(255, 252, 245, 0.92);
+    --ink: #18181b;
+    --muted: #57534e;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --border: #18181b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+  }
+  #stage {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    touch-action: none; cursor: grab;
+  }
+  #stage:active { cursor: grabbing; }
+
+  .topbar {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none; z-index: 10;
+  }
+  .badge {
+    pointer-events: auto;
+    background: var(--panel); border: 2.5px solid var(--border);
+    border-radius: 12px; padding: 6px 12px;
+    box-shadow: 0 3px 0 var(--border);
+    font-weight: 800; font-size: 13px; letter-spacing: 0.2px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge small { font-weight: 600; color: var(--muted); font-size: 11px; }
+
+  .hud {
+    position: fixed; left: 10px; right: 10px; bottom: 10px;
+    max-width: 520px; margin: 0 auto;
+    background: var(--panel); border: 2.5px solid var(--border);
+    border-radius: 16px; padding: 10px 12px;
+    box-shadow: 0 4px 0 var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+    z-index: 10; backdrop-filter: blur(8px);
+  }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lbl { font-size: 11px; font-weight: 800; color: var(--muted); min-width: 34px; }
+  .btn {
+    border: 2px solid var(--border); background: #fff; color: var(--ink);
+    border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 2px 0 var(--border);
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--border); }
+  .btn.active { background: #fde047; }
+  .btn.toggle.active { background: #86efac; }
+
+  .swatch {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2.5px solid var(--border); cursor: pointer;
+    box-shadow: 0 2px 0 var(--border); padding: 0; position: relative;
+  }
+  .swatch.active::after {
+    content: ""; position: absolute; inset: -4px;
+    border: 2.5px solid var(--ink); border-radius: 50%;
+  }
+
+  .dirs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; flex: 1; }
+  .dir-btn {
+    border: 2px solid var(--border); background: #fff; color: var(--ink);
+    border-radius: 7px; padding: 4px 0; font-size: 11px; font-weight: 800;
+    cursor: pointer; text-align: center; box-shadow: 0 2px 0 var(--border);
+  }
+  .dir-btn.active { background: #93c5fd; }
+
+  body.capture-mode .topbar,
+  body.capture-mode .hud { display: none !important; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="topbar">
+  <div class="badge">🏎️ 跑车 · 3D 卡通粗描边样板 <small>拖动 360° 旋转 / 滚轮缩放</small></div>
+</div>
+
+<div class="hud">
+  <div class="row">
+    <span class="lbl">武器</span>
+    <button class="btn active" data-weapon="none">素车</button>
+    <button class="btn" data-weapon="dozer">推土板</button>
+    <button class="btn" data-weapon="saw">电锯</button>
+    <button class="btn" data-weapon="spike">尖刺</button>
+  </div>
+  <div class="row">
+    <span class="lbl">涂装</span>
+    <button class="swatch active" data-paint="#6e7682" title="素灰" style="background:#6e7682"></button>
+    <button class="swatch" data-paint="#e03c3c" title="烈焰红" style="background:#e03c3c"></button>
+    <button class="swatch" data-paint="#32d14a" title="荧光绿" style="background:#32d14a"></button>
+    <button class="swatch" data-paint="#3898ff" title="天际蓝" style="background:#3898ff"></button>
+    <button class="swatch" data-paint="#f5c928" title="柠檬黄" style="background:#f5c928"></button>
+    <span style="flex:1"></span>
+    <button class="btn toggle active" id="btnAuto">自动旋转</button>
+    <button class="btn toggle active" id="btnDrive">行驶</button>
+    <button class="btn toggle" id="btnShield">护盾</button>
+    <button class="btn toggle" id="btnNitro">氮气</button>
+  </div>
+  <div class="row">
+    <span class="lbl">8向</span>
+    <div class="dirs" id="dirBar">
+      <button class="dir-btn active" data-dir="0">SW</button>
+      <button class="dir-btn" data-dir="1">S</button>
+      <button class="dir-btn" data-dir="2">SE</button>
+      <button class="dir-btn" data-dir="3">E</button>
+      <button class="dir-btn" data-dir="4">NE</button>
+      <button class="dir-btn" data-dir="5">N</button>
+      <button class="dir-btn" data-dir="6">NW</button>
+      <button class="dir-btn" data-dir="7">W</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+const params = new URLSearchParams(location.search);
+const CAPTURE = params.get('capture') === '1';
+if (CAPTURE) document.body.classList.add('capture-mode');
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(CAPTURE ? 0xf6f2e8 : 0xf3ede0);
+
+// Exact 2:1 Isometric Orthographic Camera
+let frustumSize = 5.4;
+const aspect = window.innerWidth / window.innerHeight;
+const camera = new THREE.OrthographicCamera(
+  (-frustumSize * aspect) / 2,
+  (frustumSize * aspect) / 2,
+  frustumSize / 2,
+  -frustumSize / 2,
+  0.1,
+  100
+);
+
+// Orbit state: 8 game directions map cleanly to yaw angles
+// d0=SW (-45°), d1=S (0°), d2=SE (+45°), d3=E (+90°), d4=NE (+135°), d5=N (180°), d6=NW (-135°), d7=W (-90°)
+// Camera sits at spherical (yaw, pitch) looking at (0, 0.58, 0.1)
+const DIR_YAWS = [
+  -Math.PI * 0.25,  // d0 SW (front-left 3/4)
+  0.0,              // d1 S  (front)
+  Math.PI * 0.25,   // d2 SE (front-right 3/4)
+  Math.PI * 0.5,    // d3 E  (right side)
+  Math.PI * 0.75,   // d4 NE (rear-right 3/4)
+  Math.PI,          // d5 N  (rear)
+  -Math.PI * 0.75,  // d6 NW (rear-left 3/4)
+  -Math.PI * 0.5,   // d7 W  (left side)
+];
+
+const orbit = {
+  yaw: DIR_YAWS[0],
+  pitch: 0.56, // ~32 deg isometric elevation matching reference art
+  target: new THREE.Vector3(0, 0.55, 0.12),
+  dist: 16,
+  autoRotate: !CAPTURE,
+  driving: !CAPTURE,
+  shield: false,
+  nitro: false,
+};
+
+function updateCamera() {
+  const aspectNow = window.innerWidth / window.innerHeight;
+  // On narrow portrait phones, expand vertical frustum so full car + weapon fits cleanly!
+  const isPortrait = aspectNow < 0.85;
+  const f = isPortrait ? (frustumSize * 1.18) / aspectNow : frustumSize;
+  camera.left = (-f * aspectNow) / 2;
+  camera.right = (f * aspectNow) / 2;
+  camera.top = f / 2;
+  camera.bottom = -f / 2;
+  camera.updateProjectionMatrix();
+
+  const ty = isPortrait ? orbit.target.y - 0.55 : orbit.target.y;
+  const cp = Math.cos(orbit.pitch);
+  const sp = Math.sin(orbit.pitch);
+  camera.position.set(
+    orbit.target.x + orbit.dist * cp * Math.sin(orbit.yaw),
+    ty + orbit.dist * sp,
+    orbit.target.z + orbit.dist * cp * Math.cos(orbit.yaw)
+  );
+  camera.lookAt(orbit.target.x, ty, orbit.target.z);
+}
+updateCamera();
+
+// Crisp 3-tone cel lighting (rotates gently with camera or fixed bright top-left studio light)
+const hemi = new THREE.HemisphereLight(0xffffff, 0x7b8596, 0.85);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xfffdf5, 1.35);
+keyLight.position.set(7, 13, 9);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.45);
+fillLight.position.set(-9, 6, -7);
+scene.add(fillLight);
+
+// 3-tone crisp cel-shading gradient map (NearestFilter -> sharp toon bands!)
+function makeToonGradient() {
+  const data = new Uint8Array([
+    132, 132, 132, 255,
+    208, 208, 208, 255,
+    255, 255, 255, 255,
+  ]);
+  const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+const TOON_GRADIENT = makeToonGradient();
+
+// Ground contact shadow + subtle showroom disc (hidden in capture mode except soft shadow)
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = 256; shadowCanvas.height = 256;
+const sctx = shadowCanvas.getContext('2d');
+const grad = sctx.createRadialGradient(128, 128, 18, 128, 128, 118);
+grad.addColorStop(0, 'rgba(24,24,27,0.34)');
+grad.addColorStop(0.62, 'rgba(24,24,27,0.18)');
+grad.addColorStop(1, 'rgba(24,24,27,0.0)');
+sctx.fillStyle = grad;
+sctx.fillRect(0, 0, 256, 256);
+const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+const shadowPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.5, 5.8),
+  new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+);
+shadowPlane.rotation.x = -Math.PI / 2;
+shadowPlane.position.set(0, 0.004, 0.12);
+scene.add(shadowPlane);
+
+// Position-welded smooth normal inverted-hull outline builder (ZERO split seams at corners!)
+function buildSmoothOutlineMesh(srcMesh, thickness = 0.042, color = 0x18181b) {
+  const geo = srcMesh.geometry.clone();
+  const posAttr = geo.attributes.position;
+  const count = posAttr.count;
+
+  // Compute area-weighted smooth normals by welding vertices at identical 3D positions
+  const smoothNormals = new Float32Array(count * 3);
+  const map = new Map();
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), fn = new THREE.Vector3();
+
+  const keyOf = (i) => {
+    const x = Math.round(posAttr.getX(i) * 500);
+    const y = Math.round(posAttr.getY(i) * 500);
+    const z = Math.round(posAttr.getZ(i) * 500);
+    return x + ',' + y + ',' + z;
+  };
+
+  const idx = geo.index;
+  const triCount = idx ? idx.count / 3 : count / 3;
+  for (let t = 0; t < triCount; t++) {
+    const i0 = idx ? idx.getX(t * 3) : t * 3;
+    const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    vA.fromBufferAttribute(posAttr, i0);
+    vB.fromBufferAttribute(posAttr, i1);
+    vC.fromBufferAttribute(posAttr, i2);
+    e1.subVectors(vB, vA);
+    e2.subVectors(vC, vA);
+    fn.crossVectors(e1, e2); // magnitude proportional to area
+    for (const vi of [i0, i1, i2]) {
+      const k = keyOf(vi);
+      let acc = map.get(k);
+      if (!acc) { acc = [0, 0, 0]; map.set(k, acc); }
+      acc[0] += fn.x; acc[1] += fn.y; acc[2] += fn.z;
+    }
+  }
+
+  for (let i = 0; i < count; i++) {
+    const acc = map.get(keyOf(i)) || [0, 1, 0];
+    const len = Math.hypot(acc[0], acc[1], acc[2]) || 1;
+    smoothNormals[i * 3] = acc[0] / len;
+    smoothNormals[i * 3 + 1] = acc[1] / len;
+    smoothNormals[i * 3 + 2] = acc[2] / len;
+  }
+
+  geo.setAttribute('aSmoothNormal', new THREE.BufferAttribute(smoothNormals, 3));
+
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: {
+      uColor: { value: new THREE.Color(color) },
+      uThickness: { value: thickness },
+    },
+    vertexShader: `
+      attribute vec3 aSmoothNormal;
+      uniform float uThickness;
+      void main() {
+        vec3 displaced = position + aSmoothNormal * uThickness;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      void main() {
+        gl_FragColor = vec4(uColor, 1.0);
+      }
+    `,
+  });
+
+  const outline = new THREE.Mesh(geo, mat);
+  outline.name = srcMesh.name + '_Outline';
+  outline.renderOrder = -1;
+  return outline;
+}
+
+// Convert PBR GLTF materials to crisp 3-tone MeshToonMaterial + add smooth ink outlines & creases
+let bodyPaintMat = null;
+
+function stylizeToonObject(root, opts = {}) {
+  const { outlineThickness = 0.042, creaseAngle = 32, addCreases = true } = opts;
+  const meshes = [];
+  root.traverse((obj) => {
+    if (obj.isMesh) meshes.push(obj);
+  });
+
+  for (const m of meshes) {
+    const srcMat = m.material;
+    const matName = (srcMat && srcMat.name) || '';
+    const baseColor = srcMat && srcMat.color ? srcMat.color.clone() : new THREE.Color(0x888888);
+
+    let toonMat;
+    if (matName === 'Headlight' || matName === 'Taillight') {
+      toonMat = new THREE.MeshToonMaterial({
+        color: baseColor,
+        emissive: srcMat.emissive ? srcMat.emissive.clone() : baseColor.clone().multiplyScalar(0.35),
+        gradientMap: TOON_GRADIENT,
+      });
+    } else if (matName === 'Glass') {
+      toonMat = new THREE.MeshToonMaterial({
+        color: new THREE.Color(0x283546),
+        gradientMap: TOON_GRADIENT,
+      });
+    } else {
+      toonMat = new THREE.MeshToonMaterial({
+        color: baseColor,
+        map: srcMat && srcMat.map ? srcMat.map : null,
+        gradientMap: TOON_GRADIENT,
+      });
+      if (matName === 'BodyPaint') {
+        toonMat.color.set('#6e7682');
+        bodyPaintMat = toonMat;
+      }
+    }
+    toonMat.name = matName;
+    m.material = toonMat;
+
+    // Thick unbroken cartoon ink silhouette outline
+    const t = (matName === 'Headlight' || matName === 'Taillight') ? 0.018
+            : (matName === 'RimSilver' || matName === 'TireRubber') ? 0.032
+            : outlineThickness;
+    const hull = buildSmoothOutlineMesh(m, t, 0x18181b);
+    m.add(hull);
+
+    // Subtle crisp ink creases on geometric panel breaks & weapons
+    if (addCreases && matName !== 'TireRubber') {
+      const angle = matName === 'BodyPaint' ? 38 : creaseAngle;
+      const edges = new THREE.EdgesGeometry(m.geometry, angle);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({
+          color: 0x18181b,
+          transparent: true,
+          opacity: matName === 'BodyPaint' ? 0.42 : 0.72,
+        })
+      );
+      m.add(line);
+    }
+  }
+}
+
+// Add crisp hand-inked style door & hood shutlines on the Mustang body
+function buildPanelSeamLines() {
+  const g = new THREE.Group();
+  const mat = new THREE.LineBasicMaterial({ color: 0x18181b, transparent: true, opacity: 0.58 });
+  // Hood shutlines (left & right curving forward)
+  for (const s of [-1, 1]) {
+    const hoodPts = [
+      new THREE.Vector3(s * 0.66, 0.905, 0.72),
+      new THREE.Vector3(s * 0.64, 0.875, 1.32),
+      new THREE.Vector3(s * 0.56, 0.785, 1.88),
+      new THREE.Vector3(s * 0.44, 0.695, 2.12),
+    ];
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(hoodPts), mat));
+    // Door vertical front & rear shutlines on side body
+    const doorFront = [
+      new THREE.Vector3(s * 0.975, 0.30, 0.64),
+      new THREE.Vector3(s * 0.995, 0.58, 0.64),
+      new THREE.Vector3(s * 0.945, 0.84, 0.62),
+    ];
+    const doorRear = [
+      new THREE.Vector3(s * 0.975, 0.30, -0.58),
+      new THREE.Vector3(s * 0.995, 0.58, -0.58),
+      new THREE.Vector3(s * 0.955, 0.85, -0.58),
+    ];
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(doorFront), mat));
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(doorRear), mat));
+  }
+  return g;
+}
+
+// Optional FX: Cartoon Shield Ring + Twin Nitro Exhaust Flames
+function buildShieldFX() {
+  const group = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(2.65, 0.065, 12, 48),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.25;
+  group.add(ring);
+
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(2.62, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false,
+    })
+  );
+  dome.scale.set(0.76, 0.68, 1.08);
+  dome.position.set(0, 0.18, 0.08);
+  group.add(dome);
+  group.visible = false;
+  return group;
+}
+
+function buildNitroFX() {
+  const group = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const outer = new THREE.Mesh(
+      new THREE.ConeGeometry(0.11, 0.88, 12),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 })
+    );
+    outer.rotation.x = -Math.PI / 2;
+    outer.position.set(s * 0.52, 0.30, -2.72);
+    const inner = new THREE.Mesh(
+      new THREE.ConeGeometry(0.065, 0.56, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    inner.rotation.x = -Math.PI / 2;
+    inner.position.set(s * 0.52, 0.30, -2.56);
+    group.add(outer, inner);
+  }
+  group.visible = false;
+  return group;
+}
+
+// Root car container
+const carAnchor = new THREE.Group();
+scene.add(carAnchor);
+const shieldFX = buildShieldFX();
+scene.add(shieldFX);
+const nitroFX = buildNitroFX();
+carAnchor.add(nitroFX);
+
+const loader = new GLTFLoader();
+const loadGLB = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+
+const state = {
+  ready: false,
+  weapon: 'none',
+  paint: '#6e7682',
+  wheels: [],
+  steers: [],
+  weapons: {},
+  sawBlade: null,
+  bodyChassis: null,
+};
+
+async function initModels() {
+  const [carGltf, dozerGltf, sawGltf, spikeGltf] = await Promise.all([
+    loadGLB('./models/sports_car.glb'),
+    loadGLB('./models/weapon_dozer.glb'),
+    loadGLB('./models/weapon_saw.glb'),
+    loadGLB('./models/weapon_spike.glb'),
+  ]);
+
+  const car = carGltf.scene;
+  stylizeToonObject(car, { outlineThickness: 0.042, creaseAngle: 34, addCreases: true });
+  carAnchor.add(car);
+
+  const bodyNode = car.getObjectByName('BodyChassis');
+  if (bodyNode) {
+    bodyNode.add(buildPanelSeamLines());
+    state.bodyChassis = bodyNode;
+  }
+
+  for (const name of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) {
+    const w = car.getObjectByName(name);
+    if (w) state.wheels.push(w);
+  }
+  for (const name of ['Steer_FL', 'Steer_FR']) {
+    const s = car.getObjectByName(name);
+    if (s) state.steers.push(s);
+  }
+
+  const socket = car.getObjectByName('WeaponSocket_Front') || car;
+  const wDefs = [
+    ['dozer', dozerGltf.scene],
+    ['saw', sawGltf.scene],
+    ['spike', spikeGltf.scene],
+  ];
+  for (const [key, wScene] of wDefs) {
+    stylizeToonObject(wScene, { outlineThickness: 0.036, creaseAngle: 28, addCreases: true });
+    wScene.visible = false;
+    socket.add(wScene);
+    state.weapons[key] = wScene;
+    if (key === 'saw') {
+      state.sawBlade = wScene.getObjectByName('SawBlade');
+    }
+  }
+
+  state.ready = true;
+  if (params.get('weapon')) setWeapon(params.get('weapon'));
+  if (params.get('paint')) setPaint(params.get('paint'));
+  if (params.get('dir') !== null) setDir(Number(params.get('dir')));
+}
+
+function setWeapon(w) {
+  state.weapon = w;
+  for (const [k, obj] of Object.entries(state.weapons)) {
+    obj.visible = (k === w);
+  }
+  document.querySelectorAll('[data-weapon]').forEach(el => {
+    el.classList.toggle('active', el.dataset.weapon === w);
+  });
+}
+
+function setPaint(hex) {
+  state.paint = hex;
+  if (bodyPaintMat) bodyPaintMat.color.set(hex);
+  document.querySelectorAll('[data-paint]').forEach(el => {
+    el.classList.toggle('active', el.dataset.paint.toLowerCase() === hex.toLowerCase());
+  });
+}
+
+function setDir(d) {
+  const idx = ((d % 8) + 8) % 8;
+  orbit.yaw = DIR_YAWS[idx];
+  orbit.autoRotate = false;
+  document.getElementById('btnAuto').classList.remove('active');
+  document.querySelectorAll('[data-dir]').forEach(el => {
+    el.classList.toggle('active', Number(el.dataset.dir) === idx);
+  });
+  updateCamera();
+}
+
+// UI Bindings
+document.querySelectorAll('[data-weapon]').forEach(btn => {
+  btn.addEventListener('click', () => setWeapon(btn.dataset.weapon));
+});
+document.querySelectorAll('[data-paint]').forEach(btn => {
+  btn.addEventListener('click', () => setPaint(btn.dataset.paint));
+});
+document.querySelectorAll('[data-dir]').forEach(btn => {
+  btn.addEventListener('click', () => setDir(Number(btn.dataset.dir)));
+});
+document.getElementById('btnAuto').addEventListener('click', (e) => {
+  orbit.autoRotate = !orbit.autoRotate;
+  e.target.classList.toggle('active', orbit.autoRotate);
+});
+document.getElementById('btnDrive').addEventListener('click', (e) => {
+  orbit.driving = !orbit.driving;
+  e.target.classList.toggle('active', orbit.driving);
+});
+document.getElementById('btnShield').addEventListener('click', (e) => {
+  orbit.shield = !orbit.shield;
+  shieldFX.visible = orbit.shield;
+  e.target.classList.toggle('active', orbit.shield);
+});
+document.getElementById('btnNitro').addEventListener('click', (e) => {
+  orbit.nitro = !orbit.nitro;
+  nitroFX.visible = orbit.nitro;
+  e.target.classList.toggle('active', orbit.nitro);
+});
+
+// Pointer / Touch Drag Orbit + Wheel/Pinch Zoom
+let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+const pointers = new Map();
+
+stage.addEventListener('pointerdown', (e) => {
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    orbit.autoRotate = false;
+    document.getElementById('btnAuto').classList.remove('active');
+  } else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinchDist > 0) {
+      frustumSize = THREE.MathUtils.clamp(frustumSize * (pinchDist / d), 3.0, 9.5);
+      updateCamera();
+    }
+    pinchDist = d;
+    return;
+  }
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  orbit.yaw -= dx * 0.01;
+  orbit.pitch = THREE.MathUtils.clamp(orbit.pitch + dy * 0.008, 0.20, 1.32);
+  updateCamera();
+});
+const endPtr = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinchDist = 0; if (pointers.size === 0) dragging = false; };
+stage.addEventListener('pointerup', endPtr);
+stage.addEventListener('pointercancel', endPtr);
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  frustumSize = THREE.MathUtils.clamp(frustumSize * (1 + e.deltaY * 0.001), 3.0, 9.5);
+  updateCamera();
+}, { passive: false });
+
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  updateCamera();
+});
+
+// Hook for Playwright deterministic capture
+window.__PREVIEW__ = {
+  isReady: () => state.ready,
+  setView: ({ weapon, paint, dir, yaw, pitch, zoom, shield, nitro }) => {
+    if (weapon !== undefined) setWeapon(weapon);
+    if (paint !== undefined) setPaint(paint);
+    if (dir !== undefined) {
+      orbit.yaw = DIR_YAWS[((dir % 8) + 8) % 8];
+      orbit.autoRotate = false;
+    }
+    if (yaw !== undefined) orbit.yaw = yaw;
+    if (pitch !== undefined) orbit.pitch = pitch;
+    if (zoom !== undefined) frustumSize = zoom;
+    if (shield !== undefined) { orbit.shield = shield; shieldFX.visible = shield; }
+    if (nitro !== undefined) { orbit.nitro = nitro; nitroFX.visible = nitro; }
+    updateCamera();
+    renderer.render(scene, camera);
+  },
+};
+
+// Main animation loop
+let lastT = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+
+  if (orbit.autoRotate) {
+    orbit.yaw += dt * 0.55;
+    updateCamera();
+  }
+  if (orbit.driving) {
+    const t = now * 0.001;
+    for (const w of state.wheels) w.rotation.x += dt * 7.5;
+    const steerAng = Math.sin(t * 1.4) * 0.24;
+    for (const s of state.steers) s.rotation.y = steerAng;
+    if (state.sawBlade && state.weapon === 'saw') {
+      state.sawBlade.rotation.y += dt * 14.0;
+    }
+    if (state.bodyChassis) {
+      state.bodyChassis.position.y = Math.sin(t * 10.0) * 0.012;
+    }
+  } else if (state.sawBlade && state.weapon === 'saw' && !CAPTURE) {
+    state.sawBlade.rotation.y += dt * 8.0;
+  }
+
+  if (orbit.nitro) {
+    const pulse = 0.85 + 0.28 * Math.sin(now * 0.04);
+    nitroFX.scale.set(1, 1, pulse);
+  }
+  if (orbit.shield) {
+    shieldFX.rotation.y += dt * 0.8;
+  }
+
+  renderer.render(scene, camera);
+}
+
+initModels().catch(err => console.error('Model load error:', err));
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
