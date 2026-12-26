@@ -666,6 +666,27 @@ function renderCar3DToCanvas(opts) {
 }
 
 
+
+// Stable showcase fit: computed once per car/parts/canvas-size change by sampling a full yaw sweep.
+const SHOW_FIT = {};
+function computeShowcaseFit(opts, cv) {
+  const steps = 32;
+  const nitroMaxT = Math.PI / 72; // sin(t*36)=1 -> nitro flame at max length
+  let L = 0, R = 0, U = 0, D = 0, px = 0.5, py = 0.5;
+  for (let n = 0; n < steps; n++) {
+    renderCar3DToCanvas({ ...opts, heading: (n / steps) * Math.PI * 2, steer: 0.3, timeSec: nitroMaxT, measure: true });
+    const b = lastBounds;
+    if (!b) continue;
+    _bv.set(0, 0, 0).project(camera);
+    px = _bv.x * 0.5 + 0.5; py = 0.5 - _bv.y * 0.5;
+    L = Math.max(L, px - b[0]); R = Math.max(R, b[2] - px);
+    U = Math.max(U, py - b[1]); D = Math.max(D, b[3] - py);
+  }
+  const S = Math.min(cv.width * 0.82 / Math.max(0.01, L + R), cv.height * 0.82 / Math.max(0.01, U + D));
+  // Place ground-center pivot so the union extent over all angles is centered.
+  return { S, ox: cv.width / 2 - (R - L) / 2 * S - px * S, oy: cv.height / 2 - (D - U) / 2 * S - py * S };
+}
+
 // ---------- Battle Angle-Quantized 2D Cache (Locks 50-60 FPS on iPhone Safari!) ----------
 const BATTLE_CACHE = new Map();
 const MAX_CACHE = 280;
@@ -722,20 +743,25 @@ if (typeof drawFull === 'function') {
       const vis = CAR_VIS_SCALE[k] || 1.12;
       const boost = sc > 1.2 ? vis * 1.10 : vis;
       const drawS = 288 * sc * boost * 0.76;
-      const canvas3d = renderCar3DToCanvas({
+      const cv0 = c2d.canvas;
+      const showcase = !!(cv0 && (cv0.id === 'gPrev' || cv0.id === 'mCarCv'));
+      const rOpts = {
         k, colorKey: col, livKey: liv, heading, eq,
         roll: (rl || 0) * 1.2, steer: Math.sin(tSec * 1.2) * 0.3,
         boosting: true, timeSec: tSec, size: sc > 0.9 ? 320 : 192, frustum: 6.4,
-        measure: !!(c2d.canvas && (c2d.canvas.id === 'gPrev' || c2d.canvas.id === 'mCarCv')),
-      });
+      };
+      let fitInfo = null;
+      if (showcase) {
+        const fk = k + '|' + (eq ? eq.slice().sort().join(',') : '') + '|' + cv0.width + 'x' + cv0.height;
+        let f = SHOW_FIT[cv0.id];
+        if (!f || f.key !== fk) { f = computeShowcaseFit(rOpts, cv0); f.key = fk; SHOW_FIT[cv0.id] = f; }
+        fitInfo = f;
+      }
+      const canvas3d = renderCar3DToCanvas(rOpts);
       if (canvas3d) {
-        const cv = c2d.canvas, fit = lastBounds && cv && (cv.id === 'gPrev' || cv.id === 'mCarCv');
-        if (fit) {
-          // Fit projected bounds into showcase canvas with ~9% padding, centered. Same view angle.
-          const [x0, y0, x1, y1] = lastBounds;
-          const bw = Math.max(0.01, x1 - x0), bh = Math.max(0.01, y1 - y0);
-          const S = Math.min(cv.width * 0.82 / bw, cv.height * 0.82 / bh);
-          c2d.drawImage(canvas3d, cv.width / 2 - (x0 + x1) / 2 * S, cv.height / 2 - (y0 + y1) / 2 * S, S, S);
+        if (fitInfo) {
+          c2d.drawImage(canvas3d, fitInfo.ox, fitInfo.oy, fitInfo.S, fitInfo.S);
+          cv0.dataset.fitS = fitInfo.S.toFixed(3);
         } else {
           c2d.drawImage(canvas3d, x - drawS * 0.5, y - drawS * 0.55 + 8 * sc, drawS, drawS);
         }
