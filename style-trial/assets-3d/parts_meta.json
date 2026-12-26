@@ -1,0 +1,121 @@
+{
+  "dozer": {
+    "mount": "front"
+  },
+  "saw": {
+    "mount": "front",
+    "spin": "y"
+  },
+  "spike": {
+    "mount": "front"
+  },
+  "plow": {
+    "mount": "front"
+  },
+  "ram": {
+    "mount": "front"
+  },
+  "drill": {
+    "mount": "front",
+    "spin": "z"
+  },
+  "shockRam": {
+    "mount": "front",
+    "fx": "shock"
+  },
+  "pierce": {
+    "mount": "front"
+  },
+  "quakeRam": {
+    "mount": "front"
+  },
+  "cannon": {
+    "mount": "roof"
+  },
+  "lightArmor": {
+    "mount": "side"
+  },
+  "heavyArmor": {
+    "mount": "side"
+  },
+  "cage": {
+    "mount": "roof"
+  },
+  "reactive": {
+    "mount": "side"
+  },
+  "spikeArmor": {
+    "mount": "side"
+  },
+  "shieldGen": {
+    "mount": "roof",
+    "fx": "shield"
+  },
+  "magShell": {
+    "mount": "side"
+  },
+  "carbon": {
+    "mount": "side"
+  },
+  "blastArmor": {
+    "mount": "side"
+  },
+  "stdEngine": {
+    "mount": "hood"
+  },
+  "turbo": {
+    "mount": "hood"
+  },
+  "rageEngine": {
+    "mount": "hood"
+  },
+  "v8": {
+    "mount": "hood"
+  },
+  "nitro": {
+    "mount": "rear",
+    "fx": "nitro"
+  },
+  "electric": {
+    "mount": "rear",
+    "fx": "electric"
+  },
+  "twinDash": {
+    "mount": "rear",
+    "fx": "nitro"
+  },
+  "regenEngine": {
+    "mount": "rear"
+  },
+  "lastStand": {
+    "mount": "rear",
+    "fx": "nitro"
+  },
+  "offTire": {
+    "mount": "wheel"
+  },
+  "wide": {
+    "mount": "wheel"
+  },
+  "chains": {
+    "mount": "wheel"
+  },
+  "boostTire": {
+    "mount": "wheel"
+  },
+  "driftTire": {
+    "mount": "wheel"
+  },
+  "slick": {
+    "mount": "wheel"
+  },
+  "anchorTire": {
+    "mount": "wheel"
+  },
+  "tracks": {
+    "mount": "tracks"
+  },
+  "road": {
+    "mount": "stock"
+  }
+}
