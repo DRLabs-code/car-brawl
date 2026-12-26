@@ -475,6 +475,35 @@ if (typeof renderGarage === 'function') {
   };
 }
 
+
+// ---------- Showcase fit: projected 3D bounds (incl. parts / shield / nitro) for garage + menu ----------
+let lastBounds = null; // normalized [x0,y0,x1,y1] in offscreen canvas
+const _bv = new THREE.Vector3();
+function visibleBounds(obj, box) {
+  if (!obj.visible) return;
+  const g = obj.geometry;
+  if (g && (obj.isMesh || obj.isLine || obj.isLineSegments)) {
+    if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox;
+    for (let c = 0; c < 8; c++) {
+      _bv.set(c & 1 ? bb.max.x : bb.min.x, c & 2 ? bb.max.y : bb.min.y, c & 4 ? bb.max.z : bb.min.z).applyMatrix4(obj.matrixWorld).project(camera);
+      const x = _bv.x * 0.5 + 0.5, y = 0.5 - _bv.y * 0.5;
+      if (x < box[0]) box[0] = x; if (y < box[1]) box[1] = y;
+      if (x > box[2]) box[2] = x; if (y > box[3]) box[3] = y;
+    }
+  }
+  for (const ch of obj.children) visibleBounds(ch, box);
+}
+function computeProjectedBounds() {
+  activeStage.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  visibleBounds(activeStage, b);
+  if (!isFinite(b[0])) return null;
+  const m = 0.012; // outline thickness margin
+  return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+}
+
 let curRenderSize = 256;
 let lastCarKey = null;
 
@@ -632,6 +661,7 @@ function renderCar3DToCanvas(opts) {
 
   setIsoCamera(frustum, ISO_PITCH, Math.PI * 0.25, 0.62);
   renderer.render(scene, camera);
+  lastBounds = opts.measure ? computeProjectedBounds() : null;
   return offCanvas;
 }
 
@@ -696,9 +726,19 @@ if (typeof drawFull === 'function') {
         k, colorKey: col, livKey: liv, heading, eq,
         roll: (rl || 0) * 1.2, steer: Math.sin(tSec * 1.2) * 0.3,
         boosting: true, timeSec: tSec, size: sc > 0.9 ? 320 : 192, frustum: 6.4,
+        measure: !!(c2d.canvas && (c2d.canvas.id === 'gPrev' || c2d.canvas.id === 'mCarCv')),
       });
       if (canvas3d) {
-        c2d.drawImage(canvas3d, x - drawS * 0.5, y - drawS * 0.55 + 8 * sc, drawS, drawS);
+        const cv = c2d.canvas, fit = lastBounds && cv && (cv.id === 'gPrev' || cv.id === 'mCarCv');
+        if (fit) {
+          // Fit projected bounds into showcase canvas with ~9% padding, centered. Same view angle.
+          const [x0, y0, x1, y1] = lastBounds;
+          const bw = Math.max(0.01, x1 - x0), bh = Math.max(0.01, y1 - y0);
+          const S = Math.min(cv.width * 0.82 / bw, cv.height * 0.82 / bh);
+          c2d.drawImage(canvas3d, cv.width / 2 - (x0 + x1) / 2 * S, cv.height / 2 - (y0 + y1) / 2 * S, S, S);
+        } else {
+          c2d.drawImage(canvas3d, x - drawS * 0.5, y - drawS * 0.55 + 8 * sc, drawS, drawS);
+        }
         return;
       }
     }
