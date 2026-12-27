@@ -37,8 +37,7 @@ const _h=hurt;hurt=function(c,d,by){if(isT()&&c&&by&&by!==c&&by.team===c.team)re
    if(by.team===0&&by!==player&&player){HL.evs.push({t:time,s:45,x:c.x,z:c.z,txt:'队友击杀'});bubble(by,'kill',true)}
    const a=teamAlive(0),b=teamAlive(1);if(a&&b)toast(`${TN[0]} ${a} : ${b} ${TN[1]}`)}}return r};
 // 友军碰撞：只轻推，不触发伤害/特效
-const _col=collide;collide=function(a,b){if(!isT()||a.team!==b.team)return _col(a,b);const dx=b.x-a.x,dz=b.z-a.z,dist=Math.hypot(dx,dz),min=a.r+b.r;if(dist>=min||dist===0)return;
- const nx=dx/dist,nz=dz/dist,ov=min-dist,tm=a.mass+b.mass;a.x-=nx*ov*b.mass/tm;a.z-=nz*ov*b.mass/tm;b.x+=nx*ov*a.mass/tm;b.z+=nz*ov*a.mass/tm;const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rv>0)bounce(a,b,nx,nz,rv*.45,.6)};
+const _col=collide;collide=function(a,b){if(!isT()||a.team!==b.team)return _col(a,b);const hit=separateCars(a,b);if(!hit)return;const nx=hit.nx,nz=hit.nz;const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rv>0)bounce(a,b,nx,nz,rv*.45,.6)};
 // AI：只锁敌人；支援被围攻的队友；集火；不撞队友
 const _ai=aiThink;aiThink=function(c,dt){if(!isT())return _ai(c,dt);const ai=c.ai;if(ai.t&&ai.t.team===c.team)ai.t=null;
  ai.tt=(ai.tt||0)-dt;if(ai.tt<=0){ai.tt=.8+Math.random()*.6;const fs=foes(c);if(fs.length){const ms=mates(c);let pick=null;

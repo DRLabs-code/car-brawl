@@ -372,8 +372,123 @@ function nearP(x,z){return player?Math.max(0,1-Math.hypot(x-player.x,z-player.z)
 function hurt(c,d,by){if(!c.alive)return;if(by&&by!==c&&!c.isP&&c.ai&&d>4){if(Math.random()<.6+c.sk*.3){c.ai.t=by;c.ai.re=.8+Math.random();c.ai.grudge=4}bubble(c,'hurt')}if(by&&by!==c&&!by.isP&&d>12)bubble(by,'hitGood');if(c.dummy){c.flash=.12;return}c.hp-=d;c.flash=.12;if(c.hp<=0){c.hp=0;c.alive=false;c.deadT=0;boom(c.x,c.z,c.s.col);ft(c.x,c.z,3,'撞毁！','#ff4d4d',34,true);hitstop=Math.max(hitstop,.12);
  if(nearP(c.x,c.z)>0)sfx('boom');if(c.isP||by===player){shake=Math.max(shake,14);vib('boom')}if(by&&by!==c){by.kc=(by.kc||0)+1;bubble(by,'kill',true)}c.place=cars.filter(q=>q.alive&&!q.dummy).length+1;bubble(c,'die');if(by===player&&c!==player)kills++;if(c===player){aliveAtDeath=cars.filter(q=>q.alive).length+1;deadTime=time}}}
 function bounce(a,b,nx,nz,rv,push){const tm=a.mass+b.mass,j=rv*1.25;a.vx-=nx*j*b.mass/tm;a.vz-=nz*j*b.mass/tm;b.vx+=nx*j*a.mass/tm*push;b.vz+=nz*j*a.mass/tm*push}
-function collide(a,b){const dx=b.x-a.x,dz=b.z-a.z,dist=Math.hypot(dx,dz),min=a.r+b.r;if(dist>=min||dist===0)return;
- const nx=dx/dist,nz=dz/dist,ov=min-dist,tm=a.mass+b.mass;a.x-=nx*ov*b.mass/tm;a.z-=nz*ov*b.mass/tm;b.x+=nx*ov*a.mass/tm;b.z+=nz*ov*a.mass/tm;
+
+// v13 oriented hitboxes: match 3D battle footprint (circle r=1.8 was far smaller than body length)
+const HITBOX={fang:{hw:1.78,hl:3.64,cz:-0.03},sedan:{hw:1.68,hl:3.56,cz:-0.02},beast:{hw:1.94,hl:3.88,cz:-0.11},tyrant:{hw:2.28,hl:4.38,cz:0.03},pickup:{hw:1.95,hl:4.17,cz:0},truck:{hw:2.30,hl:4.88,cz:-0.04},bus:{hw:2.27,hl:4.99,cz:-0.01},van:{hw:1.80,hl:3.77,cz:0}};
+const HITVIS={fang:1.12,sedan:1.10,beast:1.16,tyrant:1.24,pickup:1.20,truck:1.32,bus:1.36,van:1.16};
+const FRONT_EXT={dozer:1,saw:1,spike:1,plow:1,ram:1,drill:1,shockRam:1,pierce:1,quakeRam:1};
+function carOBB(c){
+ const hb=HITBOX[c.k]||HITBOX.fang, vis=HITVIS[c.k]||1.12, off=-0.518*vis/1.12;
+ const fx=Math.sin(c.h), fz=Math.cos(c.h), rx=Math.cos(c.h), rz=-Math.sin(c.h);
+ let front=0; if(c.eq) for(const id of c.eq) if(FRONT_EXT[id]) front=0.85;
+ const hl=hb.hl+front*0.5, cz=hb.cz+front*0.5;
+ return {x:c.x+off+fx*cz, z:c.z+off+fz*cz, fx,fz,rx,rz, hw:hb.hw, hl, off};
+}
+function obbCorners(b){const o=[];for(const sf of [-1,1])for(const sr of [-1,1])o.push([b.x+b.fx*b.hl*sf+b.rx*b.hw*sr, b.z+b.fz*b.hl*sf+b.rz*b.hw*sr]);return o}
+function obbSat(a,b){
+ const A=carOBB(a), B=carOBB(b), dx=B.x-A.x, dz=B.z-A.z;
+ let best=1e9, nx=0, nz=0;
+ const axes=[[A.fx,A.fz],[A.rx,A.rz],[B.fx,B.fz],[B.rx,B.rz]];
+ for(const [ax,az] of axes){
+  const ra=Math.abs(A.fx*ax+A.fz*az)*A.hl+Math.abs(A.rx*ax+A.rz*az)*A.hw;
+  const rb=Math.abs(B.fx*ax+B.fz*az)*B.hl+Math.abs(B.rx*ax+B.rz*az)*B.hw;
+  const d=dx*ax+dz*az, ov=ra+rb-Math.abs(d);
+  if(ov<=0) return null;
+  if(ov<best){best=ov; const s=d<0?-1:1; nx=ax*s; nz=az*s;}
+ }
+ return {nx,nz,ov:best};
+}
+function separateCars(a,b){const h=obbSat(a,b); if(!h) return null; const tm=a.mass+b.mass; a.x-=h.nx*h.ov*b.mass/tm; a.z-=h.nz*h.ov*b.mass/tm; b.x+=h.nx*h.ov*a.mass/tm; b.z+=h.nz*h.ov*a.mass/tm; return h;}
+function fitProp(o){
+ if(o._fit) return o;
+ o._fit=1;
+ const t=o.type, sd=o.seed||0, mk=mapKey;
+ let r=o.r, ox=0, oz=0, box=0;
+ const set=(rr,off,isBox)=>{r=rr; ox=off; oz=off; box=isBox?1:0;};
+ if(t==='barrel') set(0.78,-0.35,0);
+ else if(t==='xbarrel') set(0.78,-0.29,0);
+ else if(t==='crate') set(1.12,0,1);
+ else if(t==='cactus') set(0.62,-0.46,0);
+ else if(t==='cone') set(1.02,-0.56,0);
+ else if(t==='tires') set(1.38,-0.68,0);
+ else if(t==='rock') set(1.48,-0.75,0);
+ else if(t==='snow') set(1.34,-0.35,0);
+ else if(t==='pine') set(0.85,-0.55,0);
+ else if(t==='scrap'){ if(sd<0.55) set(1.55,-1.00,0); else set(1.45,-0.86,0); }
+ else if(t==='block'){
+  if(mk==='factory'){ if(sd<0.5) set(1.12,-0.69,1); else set(1.55,-0.90,0); }
+  else if(mk==='ice'||mk==='snow'){ set(1.30,-0.36,0); }
+  else if(mk==='alley'){ if(sd<0.45) set(1.45,-0.75,0); else set(1.14,-0.54,1); }
+  else {
+   if(sd<0.24) set(1.10,-0.53,1);
+   else if(sd<0.46) set(1.04,-0.60,1);
+   else if(sd<0.68) set(1.42,-0.72,0);
+   else if(sd<0.86) set(1.12,-0.63,1);
+   else set(1.05,-0.60,1);
+  }
+ }
+ o.hx=ox; o.hz=oz; o.cr=r; o.box=box;
+ return o;
+}
+function propHit(o){ fitProp(o); return {x:o.x+o.hx, z:o.z+o.hz, r:o.cr, box:o.box}; }
+function resolvePropBox(c,o,ph){
+ const b=carOBB(c);
+ const dx=b.x-ph.x, dz=b.z-ph.z;
+ let best=1e9, nx=0, nz=0;
+ const axes=[[1,0],[0,1],[b.fx,b.fz],[b.rx,b.rz]];
+ for(const [ax,az] of axes){
+  const rc=Math.abs(b.fx*ax+b.fz*az)*b.hl+Math.abs(b.rx*ax+b.rz*az)*b.hw;
+  const rp=Math.abs(ax)*ph.r+Math.abs(az)*ph.r;
+  const d=dx*ax+dz*az;
+  const ov=rc+rp-Math.abs(d);
+  if(ov<=0) return;
+  if(ov<best){ best=ov; const s=d<0?-1:1; nx=ax*s; nz=az*s; }
+ }
+ c.x+=nx*(best+0.01); c.z+=nz*(best+0.01);
+ const vn=c.vx*nx+c.vz*nz;
+ if(vn<0){const k=vn<-6?1.4:1.05; c.vx-=k*vn*nx; c.vz-=k*vn*nz; if(vn<-6){spark(c.x,c.z,4); if(c.isP){vib('light');sfx('block')}}}
+}
+function resolveProp(c,o){
+ const ph=propHit(o);
+ if(ph.box) return resolvePropBox(c,o,ph);
+ const b=carOBB(c), dx=ph.x-b.x, dz=ph.z-b.z;
+ let lx=dx*b.rx+dz*b.rz, lz=dx*b.fx+dz*b.fz;
+ const cx=Math.max(-b.hw,Math.min(b.hw,lx)), cz=Math.max(-b.hl,Math.min(b.hl,lz));
+ let px=cx-lx, pz=cz-lz;
+ let dist=Math.hypot(px,pz);
+ let nx,nz,pen;
+ if(dist>1e-6){
+  if(dist>=ph.r) return;
+  const wx=px*b.rx+pz*b.fx, wz=px*b.rz+pz*b.fz;
+  const L=Math.hypot(wx,wz)||1;
+  nx=wx/L; nz=wz/L;
+  pen=ph.r-dist;
+ }else{
+  const penR=b.hw-Math.abs(lx), penF=b.hl-Math.abs(lz);
+  if(penR<penF){const s=lx>=0?1:-1; nx=b.rx*s; nz=b.rz*s; pen=penR+ph.r;}
+  else {const s=lz>=0?1:-1; nx=b.fx*s; nz=b.fz*s; pen=penF+ph.r;}
+ }
+ c.x+=nx*(pen+0.01); c.z+=nz*(pen+0.01);
+ const vn=c.vx*nx+c.vz*nz;
+ if(vn<0){const k=vn<-6?1.4:1.05; c.vx-=k*vn*nx; c.vz-=k*vn*nz; if(vn<-6){spark(c.x,c.z,4); if(c.isP){vib('light');sfx('block')}}}
+}
+function resolveWalls(c){
+ if(MODE==='ring') return;
+ const b=carOBB(c);
+ for(const [cx,cz] of obbCorners(b)){
+  const sd=sdist(POLY,cx,cz);
+  if(sd.s>0){
+   const nx=sd.nx, nz=sd.nz;
+   c.x-=nx*sd.s; c.z-=nz*sd.s;
+   const vn=c.vx*nx+c.vz*nz;
+   if(vn>0){c.vx-=(vn>6?1.4:1.05)*vn*nx; c.vz-=(vn>6?1.4:1.05)*vn*nz; if(vn>6){spark(c.x,c.z,5); if(c.isP){vib('light');sfx('block')}}}
+  }
+ }
+}
+window.carOBB=carOBB; window.obbCorners=obbCorners; window.obbSat=obbSat; window.propHit=propHit;
+
+function collide(a,b){const hit=separateCars(a,b);if(!hit)return;
+ const nx=hit.nx,nz=hit.nz;
  const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rv<=0)return;const mine=a.isP||b.isP;
  const key=a.id<b.id?a.id+'_'+b.id:b.id+'_'+a.id;if(pairCD.has(key)&&time-pairCD.get(key)<.45||rv<3){bounce(a,b,nx,nz,rv,1);if(mine&&rv>1.5&&(!pairCD.has(key)||time-pairCD.get(key)>.3))vib('light');return}pairCD.set(key,time);
  const za=zoneOf(a,b.x,b.z),zb=zoneOf(b,a.x,a.z),pa=a.vx*nx+a.vz*nz,pb=-(b.vx*nx+b.vz*nz);
@@ -488,13 +603,14 @@ function step(dt){time+=dt;zoneR=tut||MODE==='race'?AR:MODE==='ring'?ringZone():
   if(c.hp/c.maxhp<.35){c.smokeT-=dt;if(c.smokeT<0){c.smokeT=.12;smoke(c.x,c.z,1,true)}}
   if(c.dash>0&&(c.isP||Math.random()<.5))parts.push({k:'fire',x:c.x-Math.sin(c.h)*2.2,z:c.z-Math.cos(c.h)*2.2,y:.8,vx:-Math.sin(c.h)*4,vz:-Math.cos(c.h)*4,vy:1,t:0,life:.25,s:8});
   if(MODE==='ring'){ringFall(c,dt)}else if(zoneR<AR-.3&&sdist(ZPOLY,c.x,c.z).s>.3){c.hp-=8*dt;c.flash=Math.max(c.flash,.05);if(Math.random()<dt*10)spark(c.x,c.z,2,'#7df9ff');if(c.isP&&Math.random()<dt*6)sfx('zap');if(c.hp<=0)hurt(c,1,null)}}
- for(const c of cars){c.x+=c.vx*dt;c.z+=c.vz*dt;for(let it=0;it<3;it++){const sd=MODE==='ring'?{s:-1}:sdist(POLY,c.x,c.z);if(sd.s>.4){const nx=sd.nx,nz=sd.nz;c.x-=nx*(sd.s-.4);c.z-=nz*(sd.s-.4);const vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=(vn>6?1.4:1.05)*vn*nx;c.vz-=(vn>6?1.4:1.05)*vn*nz;if(vn>6){spark(c.x,c.z,5);if(c.isP){vib('light');sfx('block')}}}}
-  for(const o of props){if(!o.solid)continue;const dx=c.x-o.x,dz=c.z-o.z,L=Math.hypot(dx,dz),m=c.r+o.r;if(L<m&&L>0){c.x+=dx/L*(m-L+.02);c.z+=dz/L*(m-L+.02);const vn=(c.vx*dx+c.vz*dz)/L;if(vn<0){const k=vn<-6?1.4:1.05;c.vx-=k*vn*dx/L;c.vz-=k*vn*dz/L;if(vn<-6&&it===0){spark(c.x-dx/L*c.r,c.z-dz/L*c.r,4);if(c.isP){vib('light');sfx('block')}}}}}}}
+ for(const c of cars){const sp=Math.hypot(c.vx,c.vz), nsub=sp*dt>1.1?Math.min(4,Math.ceil(sp*dt/1.1)):1, sdt=dt/nsub;for(let sb=0;sb<nsub;sb++){c.x+=c.vx*sdt;c.z+=c.vz*sdt;for(let it=0;it<4;it++){resolveWalls(c);
+  for(const o of props){if(!o.solid)continue;resolveProp(c,o)}}}}
  rescueT-=dt;if(rescueT<=0){rescueT=.25;for(const c of cars){if(!c.alive||c.dummy)continue;const[i,j]=cellOf(c.x,c.z);if(GRID.reach[j*GRID.n+i]){c.offT=0;continue}
   // 不在主战场：检查邻格（贴墙时中心可能落在障碍格）
   let near=false;for(let dj=-1;dj<=1&&!near;dj++)for(let di=-1;di<=1;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GRID.n&&b<GRID.n&&GRID.reach[b*GRID.n+a]){near=true;break}}
   c.offT=(c.offT||0)+(near?.1:.25);if(c.offT>.5){const[a,b]=nearOk(i,j),[x,z]=cellPos(a,b);c.x=x;c.z=z;c.vx=c.vz=0;c.offT=0;smoke(x,z,4);rescueLog++;if(c.isP)ft(x,z,2.6,'已传送回场地','#7df9ff',16)}}}
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)if(cars[i].alive&&cars[j].alive)collide(cars[i],cars[j]);
+ for(let pass=0;pass<3;pass++)for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)if(cars[i].alive&&cars[j].alive)separateCars(cars[i],cars[j]);
  if(tut)tutStep(dt);
  else if(running&&!noEnd&&((!player.alive&&time-deadTime>1.6&&!reviveHold())||cars.filter(c=>c.alive).length<=1))finish()}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.life){parts.splice(i,1);continue}

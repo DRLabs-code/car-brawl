@@ -27,7 +27,7 @@ function breakIt(o,by){const i=props.indexOf(o);if(i<0)return;props.splice(i,1);
  buildGrid();for(const h of HZ)markGrid(h.x,h.z,h.r)}
 let pre=new Map();
 const _st=step;step=function(dt){const act=on();if(act)for(const c of cars)pre.set(c,Math.hypot(c.vx,c.vz));_st(dt);if(!act||!running)return;
- for(const o of BR.slice())for(const c of cars){if(!c.alive||c.dummy)continue;const d=Math.hypot(c.x-o.x,c.z-o.z);if(d<o.r+c.r+.35&&(pre.get(c)||0)>5.5){breakIt(o,c);break}}
+ for(const o of BR.slice())for(const c of cars){if(!c.alive||c.dummy)continue;const ph=typeof propHit==="function"?propHit(o):{x:o.x,z:o.z,r:o.r};const d=Math.hypot(c.x-ph.x,c.z-ph.z);const reach=ph.r+(typeof carOBB==="function"?Math.max(carOBB(c).hl,carOBB(c).hw):c.r)+.45;if(d<reach&&(pre.get(c)||0)>5.5){breakIt(o,c);break}}
  // 坠落钢梁
  if(mapKey==='site'){if(time>=BEAM.next&&!SS.some(s=>s.k==='warn')){let x,z;const al=cars.filter(c=>c.alive&&!c.dummy);if(Math.random()<.55&&al.length){const c=al[Math.random()*al.length|0];x=c.x+c.vx*.9+rnd(-2,2);z=c.z+c.vz*.9+rnd(-2,2)}else{const p=pickOpen(2,[]);if(p)[x,z]=p}
    if(x!=null&&sdist(POLY,x,z).s<-2){SS.push({k:'warn',x,z,a:Math.random()*Math.PI,t:0,T:T.beamWarn});if(nearP(x,z)>.3)sfx('zap')}BEAM.next=time+rnd(...T.beamGap)}
