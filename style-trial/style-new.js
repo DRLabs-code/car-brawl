@@ -29,7 +29,7 @@ const owned=k=>!SPECIAL[k]||!!U.own[k];
 window.__carOwned=owned;const oppKeys=()=>KEYS.filter(k=>!SPECIAL[k]||U.own[k]);window.__oppKeys=oppKeys;
 function unlockBox(){let el=$('carUnlock');if(!el){el=document.createElement('div');el.id='carUnlock';$('mStage').appendChild(el)}return el}
 function refreshUnlock(){const k=gKey,el=unlockBox();
- if(owned(k)){el.innerHTML=SPECIAL[k]?'<span class="cuOk">✓ 已解锁</span>':'';el.classList.toggle('hide',!SPECIAL[k]);$('mStart').disabled=false;return}
+ if(owned(k)){el.innerHTML='';el.classList.add('hide');$('mStart').disabled=false;return}
  const s=SPECIAL[k],n=U.ads[k]||0;el.classList.remove('hide');
  el.innerHTML=`<button class="btn sm cuCoin" data-cu="coin">🔒 🪙 ${s.coin}</button><button class="btn sm adbtn" data-cu="ad">📺 广告解锁 ${n}/${s.ads}</button>`;
  $('mStart').disabled=true}
@@ -260,4 +260,43 @@ drawProp=function(p){
  }
  return _dp(p);
 };
+
+// ---- 7. v12: 车库配件一键直接安装（免二次确认）+ 简洁提示 ----
+if(!window.__v12OneTapBound){
+ window.__v12OneTapBound=true;
+ const gar=$('garage');
+ if(gar){
+  gar.addEventListener('click',e=>{
+   const btn=e.target.closest('button[data-sel]');
+   if(!btn||btn.disabled)return;
+   const sl=btn.dataset.sel,id=btn.dataset.id||null;
+   if(id&&!save.owned[id])return; // 未拥有仍走默认展示合成提示
+   e.stopImmediatePropagation();
+   const cs=save.cars[gKey],old=cs.equip[sl]||null;
+   if(old===id){gSel=null;renderGarage();return}
+   cs.equip[sl]=id;
+   persist();
+   sfx('good');
+   toast(id?(old?'已换上 '+PARTS[id].n:'已装上 '+PARTS[id].n):'已卸下 '+PARTS[old].n);
+   gSel=null;
+   renderGarage();
+  },true);
+ }
+ if(typeof renderGarage==='function'&&!window.__v12WrapRG){
+  window.__v12WrapRG=true;
+  const _rg=renderGarage;
+  renderGarage=function(){
+   _rg.apply(this,arguments);
+   const garEl=$('garage');
+   if(!garEl)return;
+   garEl.querySelectorAll('.gdesc').forEach(el=>{
+    if(el.textContent.includes('查看属性对比'))el.textContent='点一下直接装上，点空槽卸下';
+   });
+   const gd=garEl.querySelector('.gguide');
+   if(gd&&gd.textContent.includes('看属性对比后点【装备】')){
+    gd.textContent=gd.textContent.replace('看属性对比后点【装备】','点一下直接装上');
+   }
+  };
+ }
+}
 })();

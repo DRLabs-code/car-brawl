@@ -1,291 +1,676 @@
-/* 新画风 UI v2：明亮都市卡通赛璐璐风格（彻底告别旧紫色） */
+/* ==========================================================================
+   车手大作战 v12 — 现代卡通街机 UI 重设计 (Brawl Stars / Crash of Cars 风格)
+   ========================================================================== */
 :root{
-  --ink:#14121a;
-  --cream:#fffaf0;
-  --sand:#f3ead8;
-  --accent:#ffc824;
-  --accent2:#3498db;
-  --good:#2ecc71;
-  --bad:#ff4f4f;
+ --ink:#151823;
+ --ink2:#23283b;
+ --sky-top:#162d59;
+ --sky-mid:#245299;
+ --sky-low:#3b7bd5;
+ --floor-top:#2d364d;
+ --floor-bot:#1b2131;
+ --cream:#fffbf2;
+ --cream2:#f3ecdc;
+ --cream3:#e5dcc8;
+ --navy:#1b2438;
+ --navy2:#26324d;
+ --gold1:#ffe34d;
+ --gold2:#ffad0a;
+ --gold-sh:#c87800;
+ --cyan1:#48d6ff;
+ --cyan2:#1594e8;
+ --green1:#4ce882;
+ --green2:#19b45a;
+ --red1:#ff6670;
+ --red2:#df293c;
+ --purple1:#b678ff;
+ --purple2:#7c3aed;
 }
 
-/* 主背景面板：阳光天空 + 工业漫画条纹，彻底取代旧暗紫色 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* ---- 全局文字描边/重影彻底清理（根治皮卡等车名叠字问题）---- */
+.mname b,.mname small,.mname span,
+#rTitle,.card .nm,.gname,.rnbtn b,
+#garage b,#garage span,#garage small,
+#result b,#result span,#result small{
+ text-shadow:none!important;
+ -webkit-text-stroke:0!important;
+}
+
+/* ---- 背景：高质感卡通车库展台 / 竞技场聚光灯 ---- */
 .panel{
-  background:
-    repeating-linear-gradient(-35deg,rgba(255,255,255,.12) 0 12px,transparent 12px 28px),
-    linear-gradient(180deg,#4eb5eb 0%,#8ad4f5 52%,#f4ce7d 52.5%,#dfb062 100%)!important;
-  color:#14121a;
+ background:
+  radial-gradient(ellipse 68% 36% at 50% 60%, rgba(108,196,255,.32) 0%, rgba(108,196,255,0) 70%),
+  radial-gradient(ellipse 46% 18% at 50% 66%, rgba(255,222,89,.20) 0%, rgba(255,222,89,0) 72%),
+  linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sky-low) 54%, #151823 54.4%, #151823 55.2%, var(--floor-top) 55.6%, var(--floor-bot) 100%)!important;
+ font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif!important;
 }
+.panel::before{
+ content:'';position:absolute;inset:0 0 45% 0;pointer-events:none;z-index:0;
+ background:repeating-linear-gradient(-22deg, rgba(255,255,255,.045) 0 18px, transparent 18px 42px);
+}
+.panel>*{z-index:1}
 
-/* 卡片容器：暖米白底 + 3px 粗黑描边 + 硬漫画投影 */
-.rcard,.card,.gcard,.mapc,.mbar,.pcard,.scard{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  border-radius:18px!important;
-  box-shadow:0 5px 0 #14121a!important;
+/* ---- 统一 3D 卡通按键 ---- */
+.btn{
+ background:linear-gradient(180deg, var(--gold1) 0%, var(--gold2) 100%)!important;
+ color:var(--ink)!important;
+ border:3px solid var(--ink)!important;
+ border-radius:14px!important;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.55), 0 4px 0 var(--ink)!important;
+ font-weight:900!important;
+ text-shadow:none!important;
+ letter-spacing:.3px;
+ transition:transform .08s ease, box-shadow .08s ease!important;
 }
-.rcard small,.card small,.gcard small,.mapc small{color:#4a4f5c!important}
-
-/* 标题与 Logo：粗黑卡通描边 + 亮黄高亮 */
-.ptitle,.mlogo{
-  color:#ffffff!important;
-  text-shadow:
-    3px 3px 0 #14121a,-2px 3px 0 #14121a,
-    3px -2px 0 #14121a,-2px -2px 0 #14121a,
-    0 5px 0 #14121a!important;
-}
-.mlogo span{color:#ffd23f!important}
-
-/* 顶部信息条：昵称、金币、静音键 */
-.mnick,.coinchip,.mute,.chip{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  box-shadow:0 3px 0 #14121a!important;
-  font-weight:900!important;
-}
-.mnick small,.coinchip{color:#14121a!important}
-
-/* 按钮体系：街机卡通厚描边 + 顶高光 */
-.btn,.sbtn{
-  border:3px solid #14121a!important;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #14121a!important;
-  border-radius:14px!important;
-  font-weight:900!important;
-}
-.btn:active,.sbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #14121a!important}
-.btn.mstart,#mStart{
-  background:linear-gradient(180deg,#ffe054,#ffb800)!important;
-  color:#14121a!important;
+.btn:active:not(:disabled){
+ transform:translateY(3px)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 1px 0 var(--ink)!important;
 }
 .btn.ghost{
-  background:#eef2f7!important;
-  color:#14121a!important;
+ background:linear-gradient(180deg, #3c4d73 0%, #273452 100%)!important;
+ color:#ffffff!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 4px 0 var(--ink)!important;
+}
+.btn.danger{
+ background:linear-gradient(180deg, var(--red1) 0%, var(--red2) 100%)!important;
+ color:#ffffff!important;
 }
 .btn.adbtn{
-  background:linear-gradient(180deg,#4ee38b,#22b860)!important;
-  color:#14121a!important;
-}
-.btn.cuCoin{
-  background:linear-gradient(180deg,#ffe054,#f5b200)!important;
-  color:#14121a!important;
-}
-#mStart:disabled{filter:grayscale(1);opacity:.65}
-
-/* 模式选择栏 / 标签页 */
-.modesel,.tabs,.seg{
-  background:#232733!important;
-  border:3px solid #14121a!important;
-  border-radius:14px!important;
-  padding:3px!important;
-  box-shadow:0 4px 0 #14121a!important;
-}
-.modesel button,.tabs button,.seg button{
-  color:#e2e8f0!important;
-  border-radius:10px!important;
-  font-weight:800!important;
-}
-.modesel button.on,.tabs button.on,.seg button.on{
-  background:linear-gradient(180deg,#ffe054,#ffb800)!important;
-  color:#14121a!important;
-  border:2px solid #14121a!important;
+ background:linear-gradient(180deg, #5ef08e 0%, #1eb85c 100%)!important;
+ color:#0c2617!important;
 }
 
-/* 主界面展车台：清爽亮底 + 粗描边箭头与车名牌 */
-.mstage{
-  position:relative;
-  background:radial-gradient(ellipse at 50% 62%,rgba(255,255,255,.78) 0%,rgba(255,250,240,.35) 55%,transparent 76%)!important;
+/* ==========================================================================
+   1. 主界面 (#menu)
+   ========================================================================== */
+#menu .mtop{
+ padding:10px 14px 4px!important;
+ gap:10px!important;
+ align-items:center!important;
 }
+#menu .mlogo{
+ font:900 26px/1 "PingFang SC","Microsoft YaHei",system-ui,sans-serif!important;
+ color:#ffffff!important;
+ letter-spacing:2px!important;
+ paint-order:stroke fill!important;
+ -webkit-text-stroke:5px var(--ink)!important;
+ text-shadow:0 4px 0 var(--ink)!important;
+ transform:skewX(-5deg);
+ padding:2px 8px;
+}
+#menu .mlogo span{
+ color:#ffd836!important;
+}
+
+/* 顶部玩家徽章 + 货币条 + 音量键 */
+.mnick{
+ background:linear-gradient(180deg, #273554 0%, #1a2338 100%)!important;
+ color:#ffffff!important;
+ border:3px solid var(--ink)!important;
+ border-radius:999px!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 4px 0 var(--ink)!important;
+ padding:5px 12px 5px 6px!important;
+ gap:7px!important;
+}
+.mnick .mav{
+ width:28px!important;height:28px!important;
+ background:linear-gradient(180deg, var(--gold1), var(--gold2))!important;
+ border:2px solid var(--ink)!important;
+ border-radius:50%!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ font-size:15px!important;
+}
+.mnick b{color:#ffffff!important;font-size:14px!important;font-weight:900!important}
+.mnick small{
+ background:var(--gold1)!important;color:var(--ink)!important;
+ border:1.5px solid var(--ink)!important;border-radius:999px!important;
+ padding:1px 7px!important;font-size:11px!important;font-weight:900!important;opacity:1!important;
+}
+.mnick i{opacity:.75;font-size:12px!important;font-style:normal}
+
+.coinchip{
+ background:linear-gradient(180deg, #273554 0%, #1a2338 100%)!important;
+ color:#ffffff!important;
+ border:3px solid var(--ink)!important;
+ border-radius:999px!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.15), 0 4px 0 var(--ink)!important;
+ padding:5px 13px!important;
+ font-weight:900!important;font-size:14px!important;
+ display:inline-flex!important;align-items:center!important;gap:8px!important;
+}
+.coinchip b,.coinchip span,.coinchip .icv{color:#ffffff!important}
+
+.mute{
+ background:linear-gradient(180deg, #324369 0%, #202b45 100%)!important;
+ color:#ffffff!important;
+ border:3px solid var(--ink)!important;
+ border-radius:50%!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 var(--ink)!important;
+}
+
+/* 左侧菜单栏：彩色街机方块按钮 */
+#menu .mside{
+ gap:9px!important;
+ left:14px!important;
+}
+#menu .sbtn{
+ width:60px!important;height:58px!important;
+ border-radius:16px!important;
+ border:3px solid var(--ink)!important;
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.38), 0 4px 0 var(--ink)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:1px!important;padding:4px!important;
+ transition:transform .08s ease, box-shadow .08s ease!important;
+}
+#menu .sbtn:active{transform:translateY(3px)!important;box-shadow:0 1px 0 var(--ink)!important}
+#menu .sbtn span{font-size:21px!important;line-height:1.1!important}
+#menu .sbtn small{font-size:11px!important;font-weight:900!important;color:var(--ink)!important;letter-spacing:.3px}
+#menuGarage{background:linear-gradient(180deg, #67d8ff 0%, #2ba6f5 100%)!important}
+#menuDC{background:linear-gradient(180deg, #6cf29c 0%, #28c768 100%)!important}
+#menuDaily{background:linear-gradient(180deg, #ff99b8 0%, #f04e7c 100%)!important}
+#menuDaily small{color:#ffffff!important}
+#menuSet{background:linear-gradient(180deg, #e2e8f0 0%, #b8c4d6 100%)!important}
+#menu .rdot{
+ width:13px!important;height:13px!important;
+ background:#ff2e4c!important;border:2.5px solid #ffffff!important;
+ box-shadow:0 2px 4px rgba(0,0,0,.4)!important;
+ top:-4px!important;right:-4px!important;
+}
+
+/* 中央英雄展台 + 发光转盘底座 */
+#menu .mstage{
+ position:relative;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+#menu .mstage::before{
+ content:'';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);
+ width:min(360px, 78%);height:76px;border-radius:50%;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at center, rgba(114,205,255,.38) 0%, rgba(59,130,246,.16) 52%, transparent 74%);
+ border:2px solid rgba(147,213,255,.28);
+ box-shadow:0 0 28px rgba(59,130,246,.22);
+}
+#menu #mCarCv{position:relative;z-index:1}
+
+/* 左右切车箭头 */
 .marr{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  box-shadow:0 4px 0 #14121a!important;
+ width:44px!important;height:44px!important;
+ background:linear-gradient(180deg, #324369 0%, #1d2740 100%)!important;
+ color:#ffd836!important;
+ border:3px solid var(--ink)!important;
+ border-radius:14px!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.2), 0 4px 0 var(--ink)!important;
+ font-size:28px!important;font-weight:900!important;line-height:1!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
 }
-.mname{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  border-radius:14px!important;
-  padding:4px 14px!important;
-  box-shadow:0 4px 0 #14121a!important;
-}
-.mname b{color:#14121a!important}
-.mname small{color:#4b5563!important}
-.mname span{background:#ffc824!important;color:#14121a!important;border:2px solid #14121a!important;border-radius:8px!important;padding:1px 6px!important;font-weight:900!important}
-.mdots i{background:#cbd5e1!important;border:2px solid #14121a!important}
-.mdots i.on{background:#ffc824!important}
+.marr:active{transform:translateY(3px)!important;box-shadow:0 1px 0 var(--ink)!important}
 
-/* 特殊车型解锁条 */
+/* 车辆名牌（高对比深蓝铭牌 + 纯白零重影车名 + 金色等级胶囊）*/
+#menu .mname{
+ position:relative;z-index:2;
+ margin-top:-4px!important;
+ padding:7px 18px 8px!important;
+ min-width:176px;
+ background:linear-gradient(180deg, #253352 0%, #172035 100%)!important;
+ border:3px solid var(--ink)!important;
+ border-radius:16px!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 4px 0 var(--ink)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;
+}
+#menu .mname b{
+ color:#ffffff!important;
+ font:900 22px/1.15 "PingFang SC","Microsoft YaHei",system-ui,sans-serif!important;
+ letter-spacing:1px!important;
+ text-shadow:none!important;
+}
+#menu .mname small{
+ color:#9cc2f5!important;
+ font-size:11px!important;font-weight:800!important;opacity:1!important;
+}
+#menu .mname span{
+ margin-top:3px!important;
+ background:linear-gradient(180deg, var(--gold1), var(--gold2))!important;
+ color:var(--ink)!important;
+ border:2px solid var(--ink)!important;
+ border-radius:999px!important;
+ padding:1px 10px!important;
+ font-size:11px!important;font-weight:900!important;
+}
+
+/* 轮播圆点 */
+#menu .mdots{
+ position:relative;z-index:2;
+ margin-top:7px!important;
+ display:flex!important;gap:6px!important;align-items:center!important;justify-content:center!important;
+}
+#menu .mdots i{
+ width:8px!important;height:8px!important;border-radius:999px!important;
+ background:rgba(255,255,255,.35)!important;border:1.5px solid var(--ink)!important;
+ transition:width .15s ease, background .15s ease!important;
+}
+#menu .mdots i.on{
+ width:22px!important;background:var(--gold1)!important;
+}
+
+/* 锁定特殊车解锁条（仅未拥有时显示，绝不遮挡轮播圆点）*/
 #carUnlock{
-  position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
-  display:flex;gap:8px;z-index:8;white-space:nowrap;
+ position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;
+ margin-top:6px!important;z-index:4!important;
+ display:flex!important;gap:6px!important;align-items:center!important;justify-content:center!important;
 }
-#carUnlock.hide{display:none}
-#carUnlock .btn{font-size:13px;padding:5px 10px}
-.cuOk{
-  background:#2ecc71;color:#14121a;border:3px solid #14121a;
-  border-radius:10px;padding:3px 10px;font-weight:900;box-shadow:0 3px 0 #14121a;
-}
+#carUnlock.hide{display:none!important}
+#carUnlock .btn{padding:5px 11px!important;font-size:12px!important;border-radius:10px!important}
 
-/* 车库内部：清爽浅色面板 + 高对比度文字 */
-#garage .gbody,#garage .gright,#garage .gleft{color:#14121a}
-#garage .ghead{background:transparent!important}
-#garage .gpanel,#garage .glist,#garage .gsec{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  border-radius:16px!important;
-  box-shadow:0 4px 0 #14121a!important;
+/* 右下角：模式选择 + 立体大号「开始战斗」CTA */
+#menu .mplay{
+ gap:8px!important;
+ right:14px!important;bottom:14px!important;
 }
-#garage .swatch,#garage .pitem,#garage .srow{
-  border:2.5px solid #14121a!important;
-  background:#f8f4eb!important;
-  color:#14121a!important;
+#menu .modesel{
+ background:var(--navy)!important;
+ border:3px solid var(--ink)!important;
+ border-radius:14px!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 var(--ink)!important;
+ padding:4px!important;gap:4px!important;
 }
-#garage .swatch.on,#garage .pitem.on{
-  background:#fff0b3!important;
-  box-shadow:0 0 0 3px #ffc824,0 3px 0 #14121a!important;
+#menu .modesel button{
+ background:#2b3a5c!important;
+ color:#d7e3f7!important;
+ border:2px solid transparent!important;
+ border-radius:10px!important;
+ font-weight:900!important;font-size:12px!important;
+ padding:6px 4px!important;
 }
+#menu .modesel button.on{
+ background:linear-gradient(180deg, var(--gold1), var(--gold2))!important;
+ color:var(--ink)!important;
+ border:2px solid var(--ink)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.5)!important;
+}
+#menu .mstart{
+ background:linear-gradient(180deg, #ffe54c 0%, #ff9d00 100%)!important;
+ color:var(--ink)!important;
+ border:3.5px solid var(--ink)!important;
+ border-radius:16px!important;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.6), 0 6px 0 var(--ink)!important;
+ font-size:24px!important;font-weight:900!important;letter-spacing:2px!important;
+ padding:14px 12px!important;
+}
+#menu .mstart:active:not(:disabled){
+ transform:translateY(4px)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 2px 0 var(--ink)!important;
+}
+#menu .mstart:disabled{opacity:.55;filter:grayscale(.4)}
 
-/* 战斗 HUD：对齐参考图 approved_cars_draft.png 的粗描边街机风 */
-#hpBar{border:3px solid #14121a!important;background:#262936!important;box-shadow:0 3px 0 #14121a!important}
-#hudTop .chip,#pauseBtn,#muteH{
-  background:#fffaf0!important;color:#14121a!important;
-  border:3px solid #14121a!important;box-shadow:0 3px 0 #14121a!important;
-}
-#dash{
-  background:radial-gradient(circle at 35% 30%,#fff08a,#ffc414 62%,#e09300)!important;
-  color:#14121a!important;border:4px solid #14121a!important;
-  box-shadow:0 5px 0 #14121a!important;
-}
-#rev{
-  background:linear-gradient(180deg,#6498ff,#3566d6)!important;
-  color:#ffffff!important;border:3.5px solid #14121a!important;
-  box-shadow:0 4px 0 #14121a!important;
-}
-
-/* 修复音频提示遮挡标题问题：固定到左下角，绝不挡住顶部 .mlogo */
+/* 底部音频提示：精致紧凑胶囊，绝不遮挡按钮 */
 #auHint{
-  top:auto!important;
-  bottom:10px!important;
-  left:12px!important;
-  transform:none!important;
-  background:#ffc824!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  box-shadow:0 3px 0 #14121a!important;
-  font-size:12px!important;
-  padding:4px 10px!important;
-  z-index:12!important;
+ top:auto!important;bottom:10px!important;left:14px!important;transform:none!important;
+ background:rgba(23,32,53,.92)!important;color:#ffd836!important;
+ border:2.5px solid var(--ink)!important;border-radius:999px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+ font-size:11px!important;font-weight:800!important;padding:4px 11px!important;z-index:12!important;
 }
 
-/* 手机横屏 (844x390) 紧凑防重叠适配 */
-@media (max-height:430px){
-  #menu .mtop{padding:4px 10px!important;gap:6px!important}
-  #menu .mlogo{font-size:17px!important}
-  #menu .mcar{flex:1;min-height:0!important}
-  #menu #mCarCv{max-height:175px!important}
-  #menu .mname{padding:2px 10px!important;font-size:12px!important}
-  #menu .mbot{padding:4px 10px 6px!important;gap:6px!important}
-  #menu .modesel button{min-height:38px!important;padding:3px 2px!important;font-size:11px!important}
-  #auHint{bottom:4px!important;left:6px!important;font-size:11px!important;padding:3px 8px!important}
+/* ==========================================================================
+   2. 车库 (#garage) — 清爽 3 栏现代卡通工作台 + 一键直装配件
+   ========================================================================== */
+#garage .gstage{gap:8px!important;padding:8px 12px!important}
+#garage .ghead{
+ gap:8px!important;align-items:center!important;
 }
+#garage .ghead>b{
+ color:#ffffff!important;font-size:18px!important;font-weight:900!important;
+ paint-order:stroke fill;-webkit-text-stroke:3px var(--ink)!important;
+}
+#garage .tabs{
+ background:var(--navy)!important;
+ border:3px solid var(--ink)!important;border-radius:14px!important;
+ box-shadow:0 4px 0 var(--ink)!important;
+ padding:3px!important;gap:4px!important;
+}
+#garage .tabs button{
+ background:#2b3a5c!important;color:#e2ebfb!important;
+ border:2px solid transparent!important;border-radius:10px!important;
+ font-weight:900!important;padding:4px 9px!important;
+}
+#garage .tabs button small{color:#9cc2f5!important;opacity:1!important}
+#garage .tabs button.on{
+ background:linear-gradient(180deg, var(--gold1), var(--gold2))!important;
+ color:var(--ink)!important;border:2px solid var(--ink)!important;
+}
+#garage .tabs button.on small{color:#4a3000!important}
+#garage .uni{
+ background:var(--navy)!important;color:#ffffff!important;
+ border:3px solid var(--ink)!important;border-radius:999px!important;
+ box-shadow:0 4px 0 var(--ink)!important;
+ padding:4px 12px!important;font-weight:900!important;
+}
+#garage .uni b,#garage .uni span{color:#ffffff!important}
 
+/* 三栏主卡片 */
+#garage .gcol{
+ background:var(--cream)!important;
+ color:var(--ink)!important;
+ border:3px solid var(--ink)!important;
+ border-radius:16px!important;
+ box-shadow:0 5px 0 var(--ink)!important;
+ padding:9px!important;
+}
+/* 左侧 3D 预览聚光灯舞台 */
+#garage #gPrev{
+ background:
+  radial-gradient(ellipse 72% 40% at 50% 68%, rgba(96,178,255,.35) 0%, transparent 72%),
+  linear-gradient(180deg, #1f3968 0%, #2a5394 56%, #232b3e 56.5%, #192030 100%)!important;
+ border:2.5px solid var(--ink)!important;
+ border-radius:12px!important;
+ box-shadow:inset 0 2px 10px rgba(0,0,0,.35)!important;
+}
+#garage .gname,#garage .rnbtn{
+ background:var(--cream2)!important;color:var(--ink)!important;
+ border:2px solid var(--ink)!important;border-radius:10px!important;
+ padding:3px 9px!important;
+}
+#garage .rnbtn b{color:var(--ink)!important;font-size:16px!important;font-weight:900!important}
+#garage .rnbtn small,#garage .gtag{color:#475569!important;opacity:1!important;font-weight:700!important}
+#garage .gnum{
+ background:var(--cream2)!important;color:#334155!important;
+ border-radius:8px!important;padding:4px 7px!important;font-weight:800!important;font-size:11px!important;
+}
+#garage .xpRow{color:var(--ink)!important;font-weight:900!important}
+#garage .xpBar{
+ background:#d6deeb!important;border:2px solid var(--ink)!important;border-radius:999px!important;height:10px!important;
+}
+#garage .xpBar>div{background:linear-gradient(90deg, #38bdf8, #2563eb)!important}
 
-/* 二次视觉精修：彻底消除左侧栏与车库残留紫调，提高金币与车库文字对比度 */
-.coinchip,.coinchip b,.coinchip span{color:#14121a!important}
-#menu .mnav button,#menu .mside button,.mtool,.micon,.sbtn{
-  background:linear-gradient(180deg,#fffaf0,#ebe3d2)!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  box-shadow:0 4px 0 #14121a!important;
+/* 属性加点行 */
+#garage .gst{color:var(--ink)!important;font-weight:900!important;font-size:12px!important}
+#garage .gst span{color:#475569!important;font-weight:700!important}
+#garage .srow{
+ background:var(--cream2)!important;border:1.5px solid #d4cbb8!important;
+ border-radius:9px!important;padding:3px 6px!important;margin-bottom:4px!important;
 }
-.modesel,.tabs,.seg,.gcars{
-  background:#2a303c!important;
-  border:3px solid #14121a!important;
-  box-shadow:0 4px 0 #14121a!important;
+#garage .srow .sn,#garage .srow .sv{color:var(--ink)!important;font-weight:900!important}
+#garage .pips i{background:#cbd5e1!important;border:1.5px solid var(--ink)!important;border-radius:3px!important}
+#garage .pips i.on{background:var(--gold2)!important}
+#garage .mini{
+ background:linear-gradient(180deg, #38bdf8, #0284c7)!important;
+ color:#ffffff!important;border:2px solid var(--ink)!important;border-radius:7px!important;
+ font-weight:900!important;box-shadow:0 2px 0 var(--ink)!important;
 }
-.modesel button,.tabs button,.seg button,.gcars button{
-  background:#3b4354!important;
-  color:#f8fafc!important;
-  border:2px solid #14121a!important;
-}
-.modesel button.on,.tabs button.on,.seg button.on,.gcars button.on{
-  background:linear-gradient(180deg,#ffe054,#ffb800)!important;
-  color:#14121a!important;
-}
-/* 车库三栏卡片实心浅米白底，文字高对比度 */
-#garage .gcol,#garage .gl,#garage .gm,#garage .gr,#garage .gbox,#garage .gpanel{
-  background:#fffaf0!important;
-  color:#14121a!important;
-  border:3px solid #14121a!important;
-  border-radius:16px!important;
-  box-shadow:0 5px 0 #14121a!important;
-}
-#garage .gcol small,#garage .gcol .sub,#garage .gmeta,#garage .gstat{color:#3f4654!important}
-#garage .cgrid button,#garage .lgrid button,.swcard,.lkcard,.colc,.livc{
-  background:#f4efe4!important;
-  color:#14121a!important;
-  border:2.5px solid #14121a!important;
-  box-shadow:0 3px 0 #14121a!important;
-}
-#garage .cgrid button.on,#garage .lgrid button.on,.colc.on,.livc.on{
-  background:#fff0b3!important;
-  box-shadow:0 0 0 3px #ffb800,0 3px 0 #14121a!important;
-}
-.brow{background:#f3ead8!important;color:#14121a!important;border:2px solid #14121a!important}
-.brow.me{background:#ffe680!important}
+#garage .mini:disabled{background:#cbd5e1!important;color:#64748b!important;box-shadow:none!important}
+#garage .mini.wide{background:linear-gradient(180deg, #475569, #334155)!important;color:#ffffff!important;padding:2px 8px!important}
 
+/* 中间 4 槽位 + 一键直装配件卡 */
+#garage .gs{
+ background:var(--cream2)!important;
+ border:2.5px solid var(--ink)!important;border-radius:12px!important;
+ margin-bottom:6px!important;overflow:hidden!important;
+}
+#garage .gs.open{background:#fff8e6!important}
+#garage .gsh{
+ background:transparent!important;color:var(--ink)!important;padding:6px 8px!important;
+}
+#garage .gsh b{color:var(--ink)!important;font-size:13px!important;font-weight:900!important}
+#garage .gsh small{color:#2563eb!important;font-weight:800!important}
+#garage .gsh em{color:#475569!important}
+#garage .pchip{
+ position:relative!important;
+ background:#ffffff!important;color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;border-radius:11px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+ padding:5px 4px!important;
+ transition:transform .08s ease!important;
+}
+#garage .pchip:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--ink)!important}
+#garage .pchip small{color:var(--ink)!important;font-weight:800!important}
+#garage .pchip.on{
+ background:linear-gradient(180deg, #fff4bd 0%, #ffd966 100%)!important;
+ border-color:#151823!important;
+ box-shadow:0 0 0 2.5px #19b45a, 0 3px 0 var(--ink)!important;
+}
+#garage .pchip.on::after{
+ content:'✓';position:absolute;top:-5px;right:-5px;
+ width:18px;height:18px;border-radius:50%;
+ background:#19b45a;color:#ffffff;border:2px solid var(--ink);
+ font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;
+}
+#garage .pchip.x.on::after{background:#64748b;content:'−'}
+#garage .gdesc{
+ display:block!important;margin-top:5px!important;
+ color:#334155!important;background:#ffffff!important;
+ border:1.5px solid #d4cbb8!important;border-radius:8px!important;
+ padding:4px 8px!important;font-weight:700!important;font-size:11px!important;
+}
+#garage .cmpbox{
+ background:#ffffff!important;color:var(--ink)!important;
+ border:2px solid var(--ink)!important;border-radius:10px!important;padding:7px!important;
+}
+#garage .gcn{color:#475569!important}
 
-/* 修复车库标签/色卡与结算奖励数字在浅米白底下的对比度 */
-#garage .gtabs button,#garage .ltabs button,#garage .lktabs button,#garage [data-gtab],#garage [data-ltab]{
-  background:#e6dfd0!important;color:#14121a!important;border:2.5px solid #14121a!important;font-weight:900!important;
+/* 右侧：外观/涂装 & 碎片合成 */
+#garage .rtabs{gap:6px!important;margin-bottom:6px!important}
+#garage .rt{
+ background:var(--cream3)!important;color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;border-radius:10px!important;
+ box-shadow:0 3px 0 var(--ink)!important;font-weight:900!important;
 }
-#garage .gtabs button.on,#garage .ltabs button.on,#garage .lktabs button.on,#garage [data-gtab].on,#garage [data-ltab].on{
-  background:linear-gradient(180deg,#ffe054,#ffb800)!important;color:#14121a!important;
+#garage .rt.on{
+ background:linear-gradient(180deg, var(--gold1), var(--gold2))!important;
+ color:var(--ink)!important;
 }
-#garage .sw,#garage .pitem,#garage .litem,#garage .col,#garage .skin{
-  background:#f4efe4!important;color:#14121a!important;border:2.5px solid #14121a!important;
-}
-#garage .sw b,#garage .sw span,#garage .sw small,#garage .gstats,#garage .gstat,#garage .gdesc,#garage .srow span{
-  color:#14121a!important;
-}
-#garage .srow .add,#garage .srow .sub{color:#fff!important}
-#result .rrew,#result .rrew b,#result .rrew span,#result .rrew small,#result .rdrop,#result .rdrop b{
-  color:#14121a!important;
-}
-#maps .psub{color:#14121a!important;font-weight:800!important;background:rgba(255,250,240,.85);padding:3px 12px;border-radius:999px;border:2px solid #14121a;display:inline-block}
-
-
-/* 精确命中 .sw2 / .lv2 / .rt / .gst / #result 奖励数字 */
 #garage .sw2,#garage .lv2{
-  background:#f4efe4!important;color:#14121a!important;border:2.5px solid #14121a!important;box-shadow:0 3px 0 #14121a!important;
+ background:#ffffff!important;color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;border-radius:10px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
 }
 #garage .sw2.on,#garage .lv2.on{
-  background:#ffe999!important;box-shadow:0 0 0 3px #ffb800,0 3px 0 #14121a!important;
+ background:#fff3b8!important;
+ box-shadow:0 0 0 2.5px #19b45a, 0 3px 0 var(--ink)!important;
 }
-#garage .sw2 small,#garage .sw2 em,#garage .sw2 b,#garage .lv2,#garage .lv2 em,#garage .gst,#garage .gst span,#garage .gsum,#garage .gsum *{
-  color:#14121a!important;
+#garage .sw2 small,#garage .sw2 em,#garage .lv2,#garage .lv2 em{color:var(--ink)!important;font-weight:800!important}
+#garage .crow{
+ background:#ffffff!important;color:var(--ink)!important;
+ border:2px solid var(--ink)!important;border-radius:11px!important;
 }
-#garage .rt,#garage .ltab,#garage [data-ltab],#garage .lkbar button{
-  background:#e6dfd0!important;color:#14121a!important;border:2.5px solid #14121a!important;font-weight:900!important;
-}
-#garage .rt.on,#garage .ltab.on,#garage [data-ltab].on,#garage .lkbar button.on{
-  background:linear-gradient(180deg,#ffe054,#ffb800)!important;color:#14121a!important;
-}
-#result .rcard *:not(.btn):not(.adbtn):not(.brow){color:#14121a}
-#result .rstat,#result .rstat *{color:#fff!important}
-#result .btn.adbtn{color:#14121a!important}
+#garage .crow b{color:var(--ink)!important}
+#garage .crow small{color:#475569!important}
+#garage .cbar{background:#e2e8f0!important;border:1.5px solid var(--ink)!important}
+#garage .cbar>div{background:linear-gradient(90deg, #4ce882, #19b45a)!important}
+#garage .owned{background:#dcfce7!important;color:#15803d!important;border:1.5px solid #15803d!important;border-radius:7px!important;padding:2px 7px!important;font-weight:900!important}
+#garage .lack{color:#475569!important;font-weight:800!important}
 
-/* v5: 车库浅灰小字加深为石板灰 */
-#garage .gtag{color:#334155!important;opacity:1!important}
-#garage .gnum{color:#334155!important;opacity:1!important}
-#garage .lth,#garage .ltabs .lth{color:#334155!important;opacity:1!important}
-#garage .rnbtn small,#garage .gleft small{color:#475569!important;opacity:1!important}
-#garage .gcn,#garage .gocraft em{color:#334155!important;opacity:1!important}
-#garage .lack{color:#475569!important;opacity:1!important}
+#garage .gfoot #gGo{
+ min-width:190px!important;font-size:18px!important;padding:9px 28px!important;
+}
 
-/* v7: 火炮手绘图标 */
+/* ==========================================================================
+   3. 战斗 HUD (#hud) — 简洁清晰、高可读街机控件
+   ========================================================================== */
+#hudTop{padding:8px 12px!important;gap:8px!important}
+#avatar{
+ background:var(--navy)!important;
+ border:3px solid var(--ink)!important;border-radius:14px!important;
+ box-shadow:0 4px 0 var(--ink)!important;
+}
+#lvTag{
+ background:var(--gold1)!important;color:var(--ink)!important;
+ border:2px solid var(--ink)!important;border-radius:999px!important;
+ font-weight:900!important;text-shadow:none!important;
+}
+#hpName{
+ color:#ffffff!important;font-weight:900!important;font-size:13px!important;
+ paint-order:stroke fill;-webkit-text-stroke:3px var(--ink)!important;
+ text-shadow:0 2px 0 var(--ink)!important;
+}
+#hpBar{
+ background:rgba(21,24,35,.85)!important;
+ border:3px solid var(--ink)!important;border-radius:999px!important;
+ box-shadow:0 3px 0 rgba(21,24,35,.65)!important;
+ height:18px!important;
+}
+#hpFill{background:linear-gradient(180deg, #5ef08e 0%, #19b45a 100%)!important;border-radius:999px!important}
+#hpFill.low{background:linear-gradient(180deg, #ff7078 0%, #dc2626 100%)!important}
+#hpTxt{
+ color:#ffffff!important;font-weight:900!important;font-size:11px!important;top:0!important;
+ paint-order:stroke fill;-webkit-text-stroke:2.5px var(--ink)!important;
+}
+#stats{gap:6px!important}
+#stats .chip{
+ background:rgba(23,32,53,.88)!important;color:#ffffff!important;
+ border:2.5px solid var(--ink)!important;border-radius:999px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+ padding:4px 11px!important;font-weight:900!important;font-size:13px!important;
+}
+#pauseBtn,#muteH{
+ background:rgba(23,32,53,.9)!important;color:#ffffff!important;
+ border:2.5px solid var(--ink)!important;border-radius:50%!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+}
+#joy{
+ background:rgba(23,32,53,.32)!important;
+ border:3px solid rgba(255,255,255,.45)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.28)!important;
+}
+#knob{
+ background:radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1)!important;
+ border:3px solid var(--ink)!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+}
+#dash{
+ background:linear-gradient(180deg, #ffe54c 0%, #ff9500 100%)!important;
+ border:3.5px solid var(--ink)!important;
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.55), 0 5px 0 var(--ink)!important;
+}
+#dash span{color:var(--ink)!important;font-weight:900!important;text-shadow:none!important}
+#rev{
+ background:linear-gradient(180deg, #3b4f78 0%, #22304d 100%)!important;
+ color:#ffffff!important;border:3px solid var(--ink)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 4px 0 var(--ink)!important;
+ font-weight:900!important;
+}
+#itemBtn{
+ background:rgba(23,32,53,.88)!important;
+ border:3px solid var(--ink)!important;
+ box-shadow:0 4px 0 var(--ink)!important;
+}
+
+/* ==========================================================================
+   4. 结算 / 地图选择 / 福利 / 挑战 / 设置 统一弹窗风格
+   ========================================================================== */
+.ptitle{
+ color:#ffffff!important;font-size:26px!important;font-weight:900!important;
+ paint-order:stroke fill;-webkit-text-stroke:5px var(--ink)!important;
+ text-shadow:0 4px 0 var(--ink)!important;
+}
+#maps .psub{
+ color:#ffffff!important;background:var(--navy)!important;
+ border:2.5px solid var(--ink)!important;border-radius:999px!important;
+ padding:4px 14px!important;font-weight:800!important;
+}
+.mapc,.rcard,.dcard,.scard,.pcard,.box{
+ background:var(--cream)!important;color:var(--ink)!important;
+ border:3px solid var(--ink)!important;border-radius:18px!important;
+ box-shadow:0 6px 0 var(--ink)!important;
+}
+.mapc b{color:var(--ink)!important;font-weight:900!important}
+.mapc small{color:#475569!important;font-weight:700!important}
+#result .rcard *:not(.btn):not(.adbtn):not(.brow):not(.rstat):not(.rstat *){color:var(--ink)}
+#result #rTitle{color:var(--ink)!important;font-size:24px!important;font-weight:900!important;text-shadow:none!important}
+#result .rstat{
+ background:var(--navy)!important;color:#ffffff!important;
+ border:2.5px solid var(--ink)!important;border-radius:12px!important;
+}
+#result .rstat *{color:#ffffff!important}
+#result .rrew,#result .rrew b,#result .rrew span,#result .rdrop,#result .rdrop b{color:var(--ink)!important}
+.brow{background:var(--cream2)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;border-radius:10px!important}
+.brow.me{background:#ffe580!important}
+#daily .dcard,#dc .dcard{color:var(--ink)!important}
+#daily h2,#daily h3,#dc h2,#dc h3{color:var(--ink)!important}
+
+/* 火炮手绘图标保留 */
 .ic[title^="火炮"] i{background-image:url('sprites/slice/part_cannon_icon.png?v=41')!important;background-size:86% 86%!important;background-position:center!important;background-repeat:no-repeat!important}
+
+/* ==========================================================================
+   5. 手机横屏紧凑适配 (844x390 & 750x340 零重叠、全触控达标)
+   ========================================================================== */
+@media (max-height:430px){
+ #menu .mtop{padding:5px 12px 2px!important;gap:6px!important}
+ #menu .mlogo{font-size:20px!important;-webkit-text-stroke:4px var(--ink)!important}
+ .mnick{padding:3px 10px 3px 4px!important}
+ .mnick .mav{width:24px!important;height:24px!important;font-size:13px!important}
+ .coinchip{padding:4px 10px!important;font-size:13px!important}
+ #menu .mside{gap:6px!important;left:10px!important}
+ #menu .sbtn{width:52px!important;height:50px!important;border-radius:13px!important}
+ #menu .sbtn span{font-size:18px!important}
+ #menu .sbtn small{font-size:10px!important}
+ #menu #mCarCv{max-height:178px!important}
+ #menu .mstage::before{width:280px;height:56px;top:52%}
+ #menu .mname{padding:5px 14px 6px!important;min-width:154px}
+ #menu .mname b{font-size:19px!important}
+ #menu .mname small{font-size:10px!important}
+ #menu .mdots{margin-top:5px!important}
+ #menu .mplay{right:10px!important;bottom:10px!important;gap:6px!important}
+ #menu .modesel button{padding:5px 3px!important;font-size:11px!important}
+ #menu .mstart{font-size:20px!important;padding:10px 10px!important}
+ #auHint{bottom:6px!important;left:10px!important;font-size:10px!important;padding:3px 9px!important}
+ #garage .gstage{padding:5px 8px!important;gap:5px!important}
+ #garage .gcol{padding:7px!important}
+ #garage .gfoot #gGo{padding:7px 22px!important;font-size:16px!important}
+}
+@media (max-height:360px){
+ #menu .sbtn{width:46px!important;height:44px!important}
+ #menu #mCarCv{max-height:150px!important}
+ #menu .mname{padding:3px 12px 4px!important}
+ #menu .mname b{font-size:17px!important}
+ #menu .mstart{font-size:18px!important;padding:8px 8px!important}
+}
+
+/* v12 QA fix: 每日挑战 (#dc) 与 每日福利 (#daily) 列表行高对比度 */
+#dc .dcrow,#dc .crow,#daily .drow,#daily .ditem,#daily .dslot,#daily .day{
+ background:var(--cream2)!important;
+ color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;
+ border-radius:12px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+}
+#dc .dcrow b,#dc .dcrow span,#dc .dcrow small,#dc .dcard h2,#dc .dcard p,
+#daily .dcard b,#daily .dcard span,#daily .dcard small,#daily .dcard p{
+ color:var(--ink)!important;
+ text-shadow:none!important;
+}
+#dc .dcrow .sub,#dc .dcrow small,#daily .dcard small{
+ color:#475569!important;opacity:1!important;
+}
+#dc .dcrow .prog,#dc .dcbar{background:#d6deeb!important;border:1.5px solid var(--ink)!important}
+#dc .dcrow .prog>div,#dc .dcbar>div{background:linear-gradient(90deg, var(--gold1), var(--gold2))!important}
+#dc .dcrow button:disabled,#dc .dcard button:disabled{
+ background:#cbd5e1!important;color:#475569!important;border:2px solid #64748b!important;box-shadow:none!important;
+}
+
+#dc .dcbox{
+ background:linear-gradient(180deg,#fff6cf 0%,#ffe799 100%)!important;
+ color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;
+ border-radius:12px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+}
+#dc .dcbox b,#dc .dcbox span,#dc .dcbox small{color:var(--ink)!important;text-shadow:none!important}
+/* Polish #2: crisp bright mute button icon */
+.mute{
+ background:linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%)!important;
+ color:var(--ink)!important;
+}
+
+#dc .dcchest,#dc .dcbonus,#dc .dcfin,#dc .dcall,#dc .dcrow.bonus,#dc .dcrow.all,#dc .dcard .chest{
+ background:linear-gradient(180deg,#fff6cf 0%,#ffe799 100%)!important;
+ color:var(--ink)!important;
+ border:2.5px solid var(--ink)!important;
+ border-radius:12px!important;
+ box-shadow:0 3px 0 var(--ink)!important;
+}
+#dc .dcchest *,#dc .dcbonus *,#dc .dcfin *,#dc .dcall *,#dc .dcard .chest *{color:var(--ink)!important;text-shadow:none!important}
+#pauseBtn,#muteH{
+ background:linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%)!important;
+ color:var(--ink)!important;
+}
