@@ -199,7 +199,7 @@ function installPaintZones(mat, k){
       'if(uFinish < 0.5){ float lum = dot(gl_FragColor.rgb, vec3(0.30, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(lum), 0.18) * 0.92; }\n'+
       'else if(uFinish < 1.5){ float spec = smoothstep(0.35, 0.72, rim) * (1.0 - smoothstep(0.78, 1.0, rim)); gl_FragColor.rgb += vec3(0.34) * spec + vec3(0.16) * rim; }\n'+
       'else if(uFinish < 2.5){ float pearl = 0.5 + 0.5 * sin(vLocalP.y * 3.2 + vLocalP.z * 1.4); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.05, 0.96, 1.08) + vec3(0.06, 0.03, 0.08), pearl * 0.45); gl_FragColor.rgb += vec3(0.22, 0.18, 0.28) * rim; }\n'+
-      'else if(uFinish < 3.5){ float band = smoothstep(0.12, 0.42, rim) * (1.0 - smoothstep(0.48, 0.82, rim)); float stripe = smoothstep(0.42, 0.5, abs(fract(vLocalP.y * 1.7 + 0.15) - 0.5)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.92, 0.95, 1.0), band * 0.55 + stripe * 0.18); gl_FragColor.rgb += vec3(0.25) * rim; }\n'+
+      'else if(uFinish < 3.5){ float hz = fract(vLocalP.y * 2.6 + vLocalP.z * 0.35); float darkB = smoothstep(0.02, 0.10, hz) * (1.0 - smoothstep(0.30, 0.40, hz)); float liteB = smoothstep(0.48, 0.56, hz) * (1.0 - smoothstep(0.66, 0.74, hz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.16, 0.19, 0.25), darkB * 0.72); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), liteB * 0.85); float band = smoothstep(0.12, 0.42, rim) * (1.0 - smoothstep(0.48, 0.82, rim)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), band * 0.45); }\n'+
       'else { gl_FragColor.rgb = min(vec3(1.0), gl_FragColor.rgb * 1.18 + vec3(0.06, 0.05, 0.0)); gl_FragColor.rgb += diffuseColor.rgb * 0.10; }\n'+
       '#include <dithering_fragment>'
     );
@@ -285,8 +285,9 @@ function getPaintTexture(colId, livId, dynPhase = 0) {
     } else if (C.dyn === 'chrome') {
       g.addColorStop(0, '#cbd5e1');
       g.addColorStop(0.35 + 0.2 * Math.sin(f * Math.PI * 2), '#ffffff');
-      g.addColorStop(0.7, '#64748b');
+      g.addColorStop(0.7, '#3f4654');
       g.addColorStop(1, '#e2e8f0');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
     } else if (C.dyn === 'lava') {
       g.addColorStop(0, '#450a0a');
       g.addColorStop(0.5 + 0.15 * Math.sin(f * Math.PI * 2), '#f97316');
@@ -298,6 +299,7 @@ function getPaintTexture(colId, livId, dynPhase = 0) {
     }
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, S, S);
+    if (C.dyn === 'chrome') { for (let bi = 0; bi < 6; bi++) { ctx.fillStyle = bi % 2 ? 'rgba(255,255,255,0.6)' : 'rgba(15,18,26,0.55)'; ctx.fillRect(0, bi * S / 6, S, S / 12); } }
     if (C.dyn === 'galaxy') {
       ctx.fillStyle = '#ffffff';
       for (let i = 0; i < 42; i++) {
@@ -311,7 +313,7 @@ function getPaintTexture(colId, livId, dynPhase = 0) {
     ctx.fillRect(0, 0, S, S);
   }
 
-  drawWrapOverlay(ctx, S, livId);
+  String(livId||'').split('+').forEach(id => { if (id) drawWrapOverlay(ctx, S, id); });
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -790,10 +792,10 @@ if (typeof drawFull === 'function') {
   drawFull = function (c2d, k, cs, i, x, y, sc, rl) {
     if (READY && CARS_3D[k]) {
       let col = (cs && cs.paint && cs.paint.color) || 'gray';
-      let liv = (cs && cs.paint && cs.paint.livery) || '';
+      let liv = (typeof wrapShown==='function' ? wrapShown(cs) : ((cs && cs.paint && cs.paint.livery) || ''));
       const pv = window.__pv && window.__pv();
       if (pv && pv.k === k && cs === save.cars[k]) {
-        if (pv.t === 'color') col = pv.id; else liv = pv.id;
+        if (pv.t === 'color') col = pv.id;
       }
       const eq = cs && cs.equip ? Object.values(cs.equip).filter(Boolean) : null;
       const heading = (i / 16) * Math.PI * 2;
@@ -840,7 +842,7 @@ if (typeof drawCar === 'function') {
       }
       const [sx, sy] = iso(c.x, c.z);
       const col = c.isP ? ((save.cars[c.k] && save.cars[c.k].paint && save.cars[c.k].paint.color) || 'gray') : c._sliceCol;
-      const liv = c.isP ? ((save.cars[c.k] && save.cars[c.k].paint && save.cars[c.k].paint.livery) || '') : '';
+      const liv = c.isP ? ((typeof wrapKey==='function' ? wrapKey(save.cars[c.k] && save.cars[c.k].paint) : '') || '') : '';
       const vis = (CAR_VIS_SCALE[c.k] || 1.12) * BATTLE_CAR_MUL;
       const drawS = 288 * vis * 0.94;
       const spd = Math.hypot(c.vx || 0, c.vz || 0);
@@ -876,7 +878,38 @@ if (typeof drawCar === 'function') {
   };
 }
 
+let warmQ = null, warmFor = null;
+function prewarmBattle() {
+  if (!READY || typeof cars === 'undefined' || !cars.length) return;
+  const P = cars.find(c => c.isP);
+  if (!P) return;
+  if (warmFor !== P) {
+    warmFor = P;
+    warmQ = [];
+    const col = (save.cars[P.k] && save.cars[P.k].paint && save.cars[P.k].paint.color) || 'gray';
+    const liv = (typeof wrapKey === 'function' ? wrapKey(save.cars[P.k] && save.cars[P.k].paint) : '') || '';
+    const lowQ = (typeof QL !== 'undefined' && QL === 'low');
+    const rP = lowQ ? 168 : 224;
+    for (let b = 0; b < 64; b++) warmQ.push([P, col, liv, rP, (b / 64) * Math.PI * 2]);
+    for (const c of cars) {
+      if (c.isP || c.dummy) continue;
+      if (!c._sliceCol) c._sliceCol = AI_COLORS[Math.max(0, cars.indexOf(c)) % AI_COLORS.length];
+      const ac = c._sliceCol;
+      for (let b = 0; b < 40; b += 2) warmQ.push([c, ac, '', rP, (b / 40) * Math.PI * 2]);
+    }
+  }
+  const t0 = performance.now();
+  while (warmQ && warmQ.length && performance.now() - t0 < 6) {
+    const [c, col, liv, rSize, h] = warmQ.shift();
+    const keep = c.h;
+    c.h = h;
+    try { getBattleSprite(c, col, liv, rSize, 0); } catch (e) {}
+    c.h = keep;
+  }
+}
+
 window.__CAR3D__ = {
+  prewarm: () => prewarmBattle(),
   isReady: () => READY,
   renderPreview: (opts) => renderCar3DToCanvas(opts),
   getThumbs: () => PART_THUMBS,

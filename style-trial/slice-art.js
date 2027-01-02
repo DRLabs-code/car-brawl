@@ -219,8 +219,8 @@ function drawSliceTailLights(c2d,c,ox,oy){
 const _origDrawFull=drawFull;
 drawFull=function(c2d,k,cs,i,x,y,sc,rl){
   if(CAR_IMG[k]&&CAR_IMG[k].complete){
-    let col=(cs&&cs.paint&&cs.paint.color)||'gray',liv=(cs&&cs.paint&&cs.paint.livery)||'';
-    const pv=window.__pv&&window.__pv();if(pv&&pv.k===k&&cs===save.cars[k]){if(pv.t==='color')col=pv.id;else liv=pv.id}
+    let col=(cs&&cs.paint&&cs.paint.color)||'gray',liv=(typeof wrapShown==='function'?wrapShown(cs):((cs&&cs.paint&&cs.paint.livery)||''));
+    const pv=window.__pv&&window.__pv();if(pv&&pv.k===k&&cs===save.cars[k]){if(pv.t==='color')col=pv.id}
     const d8=dir8FromIdx16(i);
     const vis=CAR_VIS_SCALE[k]||1.12;
     const boost=sc>1.2?vis*1.12:vis;
@@ -246,7 +246,7 @@ drawCar=function(c){
     const [sx,sy]=iso(c.x,c.z);
     const d8=dir8FromHeading(c.h);
     const col=c.isP?((save.cars[c.k]&&save.cars[c.k].paint&&save.cars[c.k].paint.color)||'gray'):c._sliceCol;
-    const liv=c.isP?((save.cars[c.k]&&save.cars[c.k].paint&&save.cars[c.k].paint.livery)||''):'';
+    const liv=c.isP?((typeof wrapKey==='function'?wrapKey(save.cars[c.k]&&save.cars[c.k].paint):'')||''):'';
     const sc=FS*(CAR_VIS_SCALE[c.k]||1.1)*BATTLE_CAR_MUL;
     const spd=Math.hypot(c.vx||0,c.vz||0);
     drawCarAO(ctx,c.k,sx,sy,c.h);

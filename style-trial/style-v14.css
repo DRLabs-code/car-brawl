@@ -176,3 +176,58 @@ body.land #result #again{min-height:68px!important}
  body.land .mapc small{display:none!important}
  #maps .psub{font-size:12px!important}
 }
+
+/* v14.1 garage: no stage scale, real CSS px */
+#garage .gstage{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))!important;gap:6px!important;box-sizing:border-box!important}
+#garage .gcols{grid-template-columns:minmax(0,27fr) minmax(0,33fr) minmax(0,40fr)!important;gap:8px!important}
+#garage .ghead button,#garage .tab,#garage .btn,#garage .lt,#garage .rt{min-height:44px!important}
+#garage .ghead .tab{min-width:0!important;font-size:14px!important;padding:4px 2px!important}
+#garage .gfoot #gGo{min-height:56px!important;min-width:220px!important;font-size:22px!important}
+#garage .gnum,#garage .gtag,#garage .rnbtn small,#garage .sb,#garage .gst span,#garage .xpRow,#garage .lth,#garage .rarh,#garage .sw2 small,#garage .sw2 em,#garage .lv2 em,#garage .limt,#garage .slot,#garage .slot small,#garage .pchip small,#garage .crow,#garage .crow small{font-size:12px!important}
+#garage .sb{height:auto!important;line-height:1.25!important}
+#garage #gPrev{width:100%!important;height:auto!important;max-height:34%!important;object-fit:contain}
+#garage .mini{min-width:44px!important;min-height:36px!important}
+#garage .sw2,#garage .lv2{min-height:48px!important}
+#garage .lv2{position:relative}
+#garage .wstk{position:absolute;right:3px;top:3px;min-width:20px;height:20px;border-radius:999px;background:#ffc300;color:#18181b;border:2px solid #18181b;font-size:12px;font-weight:900;line-height:16px;text-align:center;z-index:2}
+#garage .lv2.on{outline:3px solid #ffc300}
+
+/* results: real size */
+/* results fit scale handled by shrinking card content so fitAll scale stays 1 */
+body.land #result #again{min-height:56px!important;min-width:220px!important;font-size:22px!important}
+body.land #result .btn{min-height:48px!important}
+
+/* battle tip toast never covers results */
+#result:not(.hide) ~ #toast{display:none!important}
+
+#fpsM{left:auto!important;right:max(6px,env(safe-area-inset-right))!important;top:4px!important;bottom:auto!important;transform:none!important;opacity:.85}
+#garage .mini,#garage #gReset{min-height:44px!important;min-width:44px!important;font-size:12px!important}
+#garage .lbl,#garage .rar,#garage .sv,#garage .gdesc,#garage .pchip small,#garage .pchip .lbl{font-size:12px!important}
+#garage .ghead .tab{white-space:nowrap!important;font-size:13px!important}
+#garage .ghead .tab small{font-size:12px!important}
+@media (max-height:360px){
+ #garage .ghead{min-height:44px}
+ #garage .ghead .tab{font-size:12px!important;padding:2px 1px!important}
+ #garage #gPrev{max-height:28%!important}
+ #garage .gfoot #gGo{min-height:48px!important}
+}
+#result .r15{padding:8px 12px!important;gap:4px!important}
+#result .r15 .rtop{padding:4px 8px!important}
+#result .r15 #hlCv{max-height:120px!important;width:auto!important;object-fit:contain}
+@media (max-height:380px){
+ #result .r15 #hlCv{max-height:78px!important}
+ #result .r15 .rtop{min-height:0!important}
+ #result .r15 #rRank{width:44px!important;height:44px!important}
+ #result .r15 .rmid{min-height:0!important}
+}
+@media (max-height:380px){#result .r15 #hlCv{height:72px!important;max-height:72px!important}#result .r15 .hlb .btn,#result .r15 #hlShare,#result .r15 #hlDl{min-height:36px!important}#result .r15 .rtop{padding:2px 8px!important}#result .r15{gap:2px!important;padding:6px 10px!important}}
+@media (max-height:380px){#result .r15 #rHint,#result .r15 details.rbw{display:none!important}#result .r15 #rDouble{min-height:44px!important;padding-top:4px!important;padding-bottom:4px!important}#result .r15 #rShards .drop{transform:scale(.82);transform-origin:left center}}
+@media (max-height:360px){#garage .lv2,#garage .sw2{min-height:44px!important;padding-top:14px!important}#garage .gfoot #gGo{min-height:46px!important}#garage .ghead .tab{min-height:44px!important}}
+@media (max-height:360px){#garage .gfoot #gGo{min-height:44px!important;font-size:18px!important}#garage #gPrev{max-height:22%!important}#garage .gcol{padding:4px!important}}
+@media (max-height:380px){#garage .lth,#garage .rarh{display:none!important}#garage .ghead{gap:6px!important}}
+@media (max-height:380px){
+ #garage .lv2{min-height:58px!important;height:auto!important;padding-top:16px!important;padding-bottom:3px!important;line-height:1.15!important;overflow:visible!important}
+ #garage .lv2:before{top:3px!important;height:10px!important}
+ #garage .lv2,#garage .lv2 small{font-size:12px!important;white-space:normal!important}
+}
+body:has(#garage:not(.hide)) #fpsM,body:has(#result:not(.hide)) #fpsM{top:auto!important;bottom:4px!important;right:4px!important;left:auto!important}
