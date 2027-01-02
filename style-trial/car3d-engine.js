@@ -1,3 +1,4 @@
+import { initProps3D } from './props3d.js?v=50';
 // 真 3D 卡通粗描边全量渲染引擎 v11（8 车型 + 37 配件 + 30 涂装 + 13 拉花 + 驱动动效 + 3D 图标 + 60fps 共享离屏 WebGL）
 import * as THREE from 'three';
 import { GLTFLoader } from './assets-3d/vendor/GLTFLoader.js';
@@ -917,4 +918,5 @@ window.__CAR3D__ = {
   PART_KEYS,
 };
 
+initProps3D({ THREE, renderer, TOON_GRAD, buildSmoothOutline, ISO_PITCH, ISO_DIST });
 boot3D();

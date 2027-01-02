@@ -381,9 +381,20 @@ buildFloor=function(){
 
   // ⑤ 各主题外围标志性手绘原画布景
   const stamp=(im,wx,wz,wPx)=>{
-    if(!im||!im.complete)return;
     const k=SC||1;wx*=k;wz*=k;
-    const [px,py]=iso(wx,wz),sc=wPx/im.width,dw=im.width*sc,dh=im.height*sc;
+    const [px,py]=iso(wx,wz);
+    if(window.__PROPS3D__){
+      let pk=null;
+      for(const [kk,vv] of Object.entries(PROP_IMG)) if(vv===im){pk=kk;break;}
+      if(pk && window.__PROPS3D__.TYPES.includes(pk)){
+        const sp=window.__PROPS3D__.getSprite(pk, mk, Math.abs((wx*3+wz*5)|0)&3);
+        const sMul=Math.max(0.85, Math.min(1.6, (wPx||120)/(sp.pxSize*0.72)));
+        window.__PROPS3D__.drawByKey(x, pk, px, py, sMul, mk, Math.abs((wx*3+wz*5)|0)&3, false);
+        return;
+      }
+    }
+    if(!im||!im.complete)return;
+    const sc=wPx/im.width,dw=im.width*sc,dh=im.height*sc;
     const g=x.createRadialGradient(px,py+2,dw*0.1,px,py+2,dw*0.5);
     g.addColorStop(0,'rgba(18,15,12,.36)');g.addColorStop(1,'rgba(18,15,12,0)');
     x.fillStyle=g;x.beginPath();x.ellipse(px,py+2,dw*0.46,dw*0.21,0,0,Math.PI*2);x.fill();

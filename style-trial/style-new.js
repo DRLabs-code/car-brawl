@@ -479,7 +479,7 @@ if(typeof boom==='function'){
 
 
 // v13 panoramic map thumbnails from the real arena floor + props
-const PANOTHUMB={};
+const PANOTHUMB={}; window.__clearPanoThumb=()=>{for(const k in PANOTHUMB)delete PANOTHUMB[k]};
 mapThumb=function(mk){
  if(PANOTHUMB[mk]) return PANOTHUMB[mk];
  const prev={mk:mapKey, props, floor, skid, skx, AR, SC, POLY, ZC, zoneR, AR_EXT, FSC, MAP, gzones};

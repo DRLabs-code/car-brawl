@@ -18,7 +18,7 @@ const _ba=buildArena;buildArena=function(mk,R){_ba(mk,R);HZ=[];BR=[];SS=[];BEAM=
  // 重建网格后再把机关区挖掉（保证连通 + 可达）
  buildGrid();for(const h of HZ)markGrid(h.x,h.z,h.r)};
 // 撞碎
-function breakIt(o,by){const i=props.indexOf(o);if(i<0)return;props.splice(i,1);BR.splice(BR.indexOf(o),1);
+function breakIt(o,by){const i=props.indexOf(o);if(i<0)return;props.splice(i,1);BR.splice(BR.indexOf(o),1);props.push({type:o.type==='xbarrel'?'debris_barrel':'debris_crate',x:o.x,z:o.z,r:0.5,solid:false,seed:o.seed||Math.random()});
  if(o.type==='xbarrel'){HS.boom++;boom(o.x,o.z,'#ff7a1a');spark(o.x,o.z,24,'#ffd23f');smoke(o.x,o.z,6);if(nearP(o.x,o.z)>0)sfx('boom');if(nearP(o.x,o.z)>.5){shake=Math.max(shake,10);vib('heavy')}
   for(const c of cars){if(!c.alive||c.dummy)continue;const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz);if(d<T.barrelR){const f=1-d/T.barrelR;c.vx+=dx/(d||1)*T.barrelKick*f;c.vz+=dz/(d||1)*T.barrelKick*f;hzKill(c,T.barrelDmg[0]+T.barrelDmg[1]*f,'boom',by===c?null:by)}}track('hazard_break',{t:'barrel',byP:by===player})}
  else{HS.crate++;debris(o.x,o.z,12,'#b0763a');spark(o.x,o.z,8,'#e8c58a');if(nearP(o.x,o.z)>0)sfx('block');const r=Math.random();

@@ -140,6 +140,15 @@ const MOBC=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),SKIN_MA
 const skinMB=()=>{let b=0;for(const o of SKIN.values())b+=o.width*o.height*4;return b/1048576};
 function skinGet(key){const o=SKIN.get(key);if(o){SKIN.delete(key);SKIN.set(key,o)}return o}
 function skinPut(key,o){SKIN.set(key,o);while(SKIN.size>1&&(SKIN.size>SKIN_MAX||skinMB()>SKIN_MB))SKIN.delete(SKIN.keys().next().value);return o}
+function wrapMiniSvg(id){
+ const L=id&&LIVS[id],t=L?(L.src||id):'',c=L&&L.c||(t==='roof'?'#334155':t==='band'?'#38bdf8':t==='number'?'#ffd23f':'#f8fafc');
+ let pat='';
+ if(t==='stripe')pat='<rect x="8" y="10" width="32" height="3" fill="'+c+'"/><rect x="8" y="15" width="32" height="3" fill="'+c+'"/>';
+ else if(t==='band')pat='<rect x="7" y="6" width="34" height="3.2" fill="'+c+'"/><rect x="7" y="18.8" width="34" height="3.2" fill="'+c+'"/>';
+ else if(t==='roof')pat='<rect x="15" y="8" width="16" height="12" rx="3" fill="'+c+'" stroke="#18181b" stroke-width="1.2"/>';
+ else if(t==='number')pat='<circle cx="23" cy="14" r="5.5" fill="'+c+'" stroke="#18181b" stroke-width="1.3"/><text x="23" y="16.5" text-anchor="middle" font-size="7" font-weight="900" fill="#18181b">88</text>';
+ return '<svg viewBox="0 0 48 28" width="46" height="26"><rect x="4" y="4" width="40" height="20" rx="6" fill="#64748b" stroke="#18181b" stroke-width="2"/><rect x="13" y="7" width="19" height="14" rx="3" fill="#334155" opacity=".75"/>'+pat+'<rect x="33" y="7.5" width="5" height="13" rx="1.5" fill="#93c5fd" opacity=".75"/></svg>';
+}
 function wrapList(p){if(!p)return[];const a=Array.isArray(p.liveries)?p.liveries:(p.livery?[p.livery]:[]);const o=[];for(const id of a)if(id&&LIVS[id]&&!o.includes(id)&&o.length<3)o.push(id);return o}
 function wrapKey(p){return wrapList(p).join('+')}
 function wrapShown(cs){const pv=window.__pv&&__pv();let l=wrapList(cs&&cs.paint);if(pv&&cs===save.cars[pv.k]&&pv.t==='livery'&&pv.id&&!l.includes(pv.id))l=l.concat([pv.id]);return l.join('+')}
@@ -408,26 +417,26 @@ function fitProp(o){
  const t=o.type, sd=o.seed||0, mk=mapKey;
  let r=o.r, ox=0, oz=0, box=0;
  const set=(rr,off,isBox)=>{r=rr; ox=off; oz=off; box=isBox?1:0;};
- if(t==='barrel') set(0.78,-0.35,0);
- else if(t==='xbarrel') set(0.78,-0.29,0);
- else if(t==='crate') set(1.12,0,1);
- else if(t==='cactus') set(0.62,-0.46,0);
- else if(t==='cone') set(1.02,-0.56,0);
- else if(t==='tires') set(1.38,-0.68,0);
- else if(t==='rock') set(1.48,-0.75,0);
- else if(t==='snow') set(1.34,-0.35,0);
- else if(t==='pine') set(0.85,-0.55,0);
- else if(t==='scrap'){ if(sd<0.55) set(1.55,-1.00,0); else set(1.45,-0.86,0); }
+ if(t==='barrel') set(0.72,0,0);
+ else if(t==='xbarrel') set(0.72,0,0);
+ else if(t==='crate') set(0.95,0,1);
+ else if(t==='cactus') set(0.58,0,0);
+ else if(t==='cone') set(0.92,0,0);
+ else if(t==='tires') set(1.22,0,0);
+ else if(t==='rock') set(1.38,0,0);
+ else if(t==='snow') set(1.32,0,0);
+ else if(t==='pine') set(0.95,0,0);
+ else if(t==='scrap'){ if(sd<0.55) set(1.52,0,0); else set(1.22,0,0); }
  else if(t==='block'){
-  if(mk==='factory'){ if(sd<0.5) set(1.12,-0.69,1); else set(1.55,-0.90,0); }
-  else if(mk==='ice'||mk==='snow'){ set(1.30,-0.36,0); }
-  else if(mk==='alley'){ if(sd<0.45) set(1.45,-0.75,0); else set(1.14,-0.54,1); }
+  if(mk==='factory'){ if(sd<0.5) set(1.02,0,1); else set(1.36,0,0); }
+  else if(mk==='ice'||mk==='snow'){ set(1.34,0,0); }
+  else if(mk==='alley'){ if(sd<0.45) set(1.18,0,1); else set(1.08,0,1); }
   else {
-   if(sd<0.24) set(1.10,-0.53,1);
-   else if(sd<0.46) set(1.04,-0.60,1);
-   else if(sd<0.68) set(1.42,-0.72,0);
-   else if(sd<0.86) set(1.12,-0.63,1);
-   else set(1.05,-0.60,1);
+   if(sd<0.24) set(1.10,0,1);
+   else if(sd<0.46) set(0.95,0,1);
+   else if(sd<0.68) set(1.18,0,1);
+   else if(sd<0.86) set(1.08,0,1);
+   else set(1.05,0,1);
   }
  }
  o.hx=ox; o.hz=oz; o.cr=r; o.box=box;
@@ -755,8 +764,8 @@ function endTut(toGarage){if(!save.tutorialDone){save.tutorialDone=true;save.sha
 // ================= 车库（改装 / 加点 / 合成）=================
 let gKey='fang',garageGuide=false,afterGarage=null;
 function canCraft(id){const p=PARTS[id],have=save.shards[id]||0;return have>=p.need||save.uni>=(p.need-have)*UNI[p.r]}
-function openGarage(k){gKey=k||gKey;hideAll();show('garage',1);renderGarage()}
-let gSel=null,gOpen='front',gTab='craft';
+function openGarage(k){gKey=k||gKey;if(!['mod','look','stat','craft'].includes(gTab))gTab='mod';hideAll();show('garage',1);renderGarage()}
+let gSel=null,gOpen='front',gTab='mod';
 function fitUI(){const rot=document.body.classList.contains('rot'),aw=rot?VVH():VVW(),ah=rot?VVW():VVH();document.documentElement.style.setProperty('--uz',Math.max(1,Math.min(aw/1000,ah/720,2)).toFixed(3))}
 addEventListener('resize',fitUI);setTimeout(fitUI,0);
 function fitStage(){fitUI();const st=document.querySelector('#garage .gstage');if(!st)return;const W=VVW(),H=VVH(),rot=document.body.classList.contains('rot'),aw=rot?H:W,ah=rot?W:H;const k=Math.min(aw/1200,ah/675);st.style.transform=`translate(-50%,-50%) scale(${k})`}
@@ -778,19 +787,21 @@ function renderGarage(){const cs=save.cars[gKey],st=carStats(gKey,cs),b=CARS[gKe
  if(garageGuide)gTab=save.owned.spike?gTab:'craft';if(garageGuide&&save.owned.spike&&!gOpen)gOpen='front';
  const slotsH=Object.keys(SLOTS).map(sl=>{const cur=cs.equip[sl],op=gOpen===sl,all=Object.keys(PARTS).filter(id=>PARTS[id].slot===sl),opts=all.filter(id=>save.owned[id]||cur===id),nLock=all.length-opts.length,sel=gSel&&gSel.sl===sl?gSel.id:undefined;
   return`<div class="gs ${op?'open':''}"><button class="gsh" data-open="${sl}">${cur?icPart(cur,undefined,false,true):'<span class="ic empty"><i></i></span>'}<span class="gst2"><b>${SLOTS[sl]}</b><small>${cur?PARTS[cur].n:'空槽'}</small></span><em>${op?'▲':'▼'}</em></button>${op?`<div class="gsb"><div class="gopts"><button class="pchip ipc x ${!cur?'on':''} ${sel===null?'sel':''}" data-sel="${sl}" data-id=""><span class="ic empty"><i></i></span><small>空槽</small></button>${opts.map(id=>`<button class="pchip ipc ${cur===id?'on':''} ${sel===id?'sel':''} ${save.owned[id]?'':'lock'}" data-sel="${sl}" data-id="${id}">${icPart(id,undefined,false,true)}${save.owned[id]?'':'<em class="lk">🔒</em>'}<small>${PARTS[id].n}</small></button>`).join('')}${nLock?`<button class="pchip ipc gocraft" data-gocraft="${sl}"><span class="ic gcic"><i>⚒</i></span><small>去合成 →</small><em class="gcn">还有 ${nLock} 件</em></button>`:''}</div>${sel!==undefined?cmpRow(sl,sel):cur?`<small class="gdesc">${PARTS[cur].desc}</small>`:'<small class="gdesc">点部件查看属性对比</small>'}</div>`:''}</div>`}).join('');
- const look=`<div class="gst">颜色 <span>金币购买，所有车通用</span></div><div class="swatches">${Object.keys(COLORS).map(c=>`<button class="sw2 ${cs.paint.color===c?'on':''}" data-col="${c}" style="--c:${COLORS[c].c}"><i></i><small>${COLORS[c].n}</small><em>${save.colors[c]?(cs.paint.color===c?'使用中':'已拥有'):ico(20,'cur mini',COLORS[c].p)}</em></button>`).join('')}</div>
- <div class="gst" style="margin-top:8px">涂装</div><div class="swatches"><button class="lv2 ${!wrapList(cs.paint).length?'on':''}" data-liv="">无</button>${Object.keys(LIVS).map(l=>`<button class="lv2 ${wrapList(cs.paint).includes(l)?'on':''}" data-liv="${l}">${LIVS[l].n}<em>${save.livs[l]?'':LIVS[l].lim?'<i class="limt">限定·抽奖</i>':ico(20,'cur mini',LIVS[l].p)}</em></button>`).join('')}</div>`;
- $('garage').innerHTML=`<div class="gstage"><div class="ghead"><button class="btn ghost sm" id="gBack">← 返回</button><b>车库</b><div class="tabs">${tabs}</div><span class="uni">${icCoin(save.coins)}${icUni(save.uni)}</span></div>${guide}
- <div class="gcols"><div class="gcol gl"><canvas id="gPrev" width="300" height="200"></canvas>${gNameHtml(gKey,b)}<div class="xpRow"><span>Lv.${cs.lv}</span><div class="xpBar"><div style="width:${cs.lv>=MAXLV?100:cs.xp/need(cs.lv)*100}%"></div></div><span>${cs.lv>=MAXLV?'MAX':cs.xp+'/'+need(cs.lv)}</span></div>
- <div class="gnum">血量 ${Math.round(st.hp)} · 速度 ${st.spd.toFixed(1)} · 重量 ${st.mass.toFixed(2)} · 加速 ${st.acc.toFixed(1)} · 操控 ${st.turn.toFixed(2)} · 撞击 ${st.dmg.toFixed(2)}</div>
- <div class="gst">属性加点 <span>可用 <b>${fp}</b> 点 · 每点 +3%</span><button class="mini wide" id="gReset" ${ptsUsed(cs)?'':'disabled'}>免费洗点</button></div><div class="gpane">${stats}</div></div>
- <div class="gcol gm"><div class="gst">改装槽位 <span>每槽一个 · 未装 = 素车</span></div><div class="gpane">${slotsH}</div></div>
- <div class="gcol gr"><div class="rtabs"><button class="rt ${gTab==='look'?'on':''}" data-gtab="look">外观 / 涂装</button><button class="rt ${gTab==='craft'?'on':''}" data-gtab="craft">碎片合成</button></div><div class="gpane">${gTab==='look'?look:`<div class="gst"><span>重复碎片自动转通用（白1/蓝2/紫3/金4）</span></div>${craft}`}</div></div></div>
- <div class="gfoot"><button class="btn" id="gGo">出战 ▶</button></div></div>`;
+ const look=`<div class="gst">颜色 <span>金币购买，所有车通用</span></div><div class="swatches">${Object.keys(COLORS).map(c=>`<button class="sw2 ${cs.paint.color===c?'on':''}" data-col="${c}" style="--c:${COLORS[c].c}"><i></i><small>${COLORS[c].n}</small><em>${save.colors[c]?(cs.paint.color===c?'使用中':'已拥有'):ico(16,'cur mini',COLORS[c].p)}</em></button>`).join('')}</div>
+ <div class="gst" style="margin-top:8px">涂装</div><div class="swatches"><button class="lv2 ${!wrapList(cs.paint).length?'on':''}" data-liv=""><span class="wmini">${wrapMiniSvg('')}</span><small class="wname">无</small><em>清空</em></button>${Object.keys(LIVS).map(l=>`<button class="lv2 ${wrapList(cs.paint).includes(l)?'on':''}" data-liv="${l}"><span class="wmini">${wrapMiniSvg(l)}</span><small class="wname">${LIVS[l].n}</small><em>${save.livs[l]?'已拥有':LIVS[l].lim?'<i class="limt">限定</i>':ico(16,'cur mini',LIVS[l].p)}</em></button>`).join('')}</div>`;
+ const statPane=`<div class="gst">属性加点 <span>可用 <b>${fp}</b> 点 · 每点 +3%</span><button class="mini wide" id="gReset" ${ptsUsed(cs)?'':'disabled'}>免费洗点</button></div><div class="gstats15">${stats}</div>`;
+ const modPane=`<div class="gst">改装槽位 <span>每槽一个 · 点部件即装</span></div>${slotsH}`;
+ const craftPane=`<div class="gst"><span>重复碎片自动转通用（白1/蓝2/紫3/金4）</span></div>${craft}`;
+ if(garageGuide)gTab=save.owned.spike?'mod':'craft';
+ const paneHtml=gTab==='look'?look:gTab==='stat'?statPane:gTab==='craft'?craftPane:modPane;
+ $('garage').innerHTML=`<div class="gstage g15"><div class="ghead"><button class="btn ghost sm" id="gBack">← 返回</button><div class="tabs">${tabs}</div><span class="uni">${icCoin(save.coins)}${icUni(save.uni)}</span></div>${guide}
+ <div class="gbody15"><div class="gprev15"><canvas id="gPrev" width="480" height="300"></canvas><div class="ginfo15">${gNameHtml(gKey,b)}<div class="xpRow"><span>Lv.${cs.lv}</span><div class="xpBar"><div style="width:${cs.lv>=MAXLV?100:cs.xp/need(cs.lv)*100}%"></div></div><span>${cs.lv>=MAXLV?'MAX':cs.xp+'/'+need(cs.lv)}</span></div>
+ <div class="gnum gnum15">血量 ${Math.round(st.hp)} · 速度 ${st.spd.toFixed(1)} · 重量 ${st.mass.toFixed(2)} · 加速 ${st.acc.toFixed(1)} · 操控 ${st.turn.toFixed(2)} · 撞击 ${st.dmg.toFixed(2)}</div></div></div>
+ <div class="gpanel15"><div class="rtabs rtabs15"><button class="rt ${gTab==='mod'?'on':''}" data-gtab="mod">改装</button><button class="rt ${gTab==='look'?'on':''}" data-gtab="look">外观</button><button class="rt ${gTab==='stat'?'on':''}" data-gtab="stat">属性${fp?`<b class="pdot">${fp}</b>`:''}</button><button class="rt ${gTab==='craft'?'on':''}" data-gtab="craft">合成</button></div><div class="gpane gpane15">${paneHtml}</div><div class="gfoot gfoot15"><button class="btn" id="gGo">出战 ▶</button></div></div></div></div>`;
  fitStage();
  fillShown.forEach(id=>track('ad_entry_show',{placement:'targeted_fill',part:id}));
  $('gBack').onclick=()=>{garageGuide=false;menu()};$('gGo').onclick=()=>{garageGuide=false;openMaps(gKey)};
- $('gReset').onclick=()=>{for(const s in cs.pts)cs.pts[s]=0;persist();toast('已免费洗点');renderGarage()}}
+ if($('gReset'))$('gReset').onclick=()=>{for(const s in cs.pts)cs.pts[s]=0;persist();toast('已免费洗点');renderGarage()}}
 $('garage').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const cs=save.cars[gKey];
  if(t.dataset.car){gKey=t.dataset.car;gSel=null;renderGarage()}
  else if(t.dataset.col){const c=t.dataset.col;if(!save.colors[c]){skinTry('color',c);return}skinTry(null);cs.paint.color=c;persist();sfx('good');renderGarage()}
@@ -926,7 +937,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;let dt=
  if(cars.length&&dt>0){simAcc+=dt;let n=0;while(simAcc>=SIM_STEP&&n<5){step(SIM_STEP);simAcc-=SIM_STEP;n++}if(n===5)simAcc=0}
  updParts(Math.min(raw,.05));shake=Math.max(0,shake-FEEL.shakeDecay*Math.min(raw,.05));
  if(floor)render();hud();engineUpd();fpsMeter(raw);
- if(!$('garage').classList.contains('hide')){const c=$('gPrev');if(c){const x=c.getContext('2d'),i=Math.floor(now/(window.__pv&&__pv()?320:180))%16;x.clearRect(0,0,300,220);drawFull(x,gKey,save.cars[gKey],i,150,140,1.25,Math.floor(now/60)%3)}}}
+ if(!$('garage').classList.contains('hide')){const c=$('gPrev');if(c){const x=c.getContext('2d'),i=Math.floor(now/(window.__pv&&__pv()?320:180))%16;x.clearRect(0,0,c.width,c.height);drawFull(x,gKey,save.cars[gKey],i,c.width/2,c.height*0.62,1.5,Math.floor(now/60)%3)}}}
 // ================= 菜单 =================
 function menu(){hideAll();if(!save.nick){save.nick=randNick();persist()}$('nickTxt').textContent=save.nick;setTimeout(auStatus,0);running=false;if(!KEYS.includes(gKey))gKey=KEYS[0];
  $('menuCoins').innerHTML=icCoin(save.coins)+icUni(save.uni);show('menu',1);if(window.menuRefresh)menuRefresh();if(saveWarn){toast(saveWarn);saveWarn=''}}
