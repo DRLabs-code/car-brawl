@@ -170,3 +170,9 @@ body.land .mapc small{font-size:11px!important;line-height:1.15!important;displa
 #menu .modesel button{min-width:48px!important}
 body.land #result .btn{min-height:62px!important}
 body.land #result #again{min-height:68px!important}
+@media (max-height:360px){
+ #maps .ptitle{font-size:22px!important}
+ body.land .mapc canvas{max-height:42px!important}
+ body.land .mapc small{display:none!important}
+ #maps .psub{font-size:12px!important}
+}
