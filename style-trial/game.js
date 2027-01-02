@@ -205,7 +205,7 @@ function lodStep(){if(!lodOn()||!player||!running)return;const T=TUNE.skin,P=pla
 {const _c=collide;collide=function(a,b){if(player&&(a===player||b===player)&&Math.hypot(b.x-a.x,b.z-a.z)<a.r+b.r){(a===player?b:a)._engT=time}return _c.apply(this,arguments)}}
 function makeCar(k,isP,cs,sk){const st=carStats(k,cs),sm=isP?1:.86+sk*.2;return{id:ids++,k,s:CARS[k],isP,lv:cs.lv,sk:sk||0,skin:battleSkin(k,cs.paint.color,cs.paint.livery,isP),skinK:[cs.paint.color,cs.paint.livery],eq:Object.values(cs.equip).filter(Boolean),x:0,z:0,h:0,vx:0,vz:0,fwd:0,steer:0,yaw:0,hp:st.hp,maxhp:st.hp,spd:st.spd*sm,acc:st.acc*sm,turn:st.turn,dmg:st.dmg,mass:st.mass,push:st.push,sideBonus:st.sideBonus,rearRes:st.rearRes,critRes:st.critRes,thorns:st.thorns,dashCd:st.dashCd,dashPow:st.dashPow,terr:st.terr,iceGrip:st.iceGrip,r:1.8,
  dash:0,dcd:0,alive:true,flash:0,deadT:0,smokeT:0,dustT:0,roll:0,sus:{px:0,py:0,vx:0,vy:0},bump:0,lastA:0,lastL:0,ai:{t:null,re:0,pers:['莽夫','刺客','苟王'][Math.random()*3|0]}}}
-function start(k,opt){opt=opt||{};playerKey=k;cars=[];fts=[];parts=[];pairCD.clear();skx.clearRect(0,0,skid.width,skid.height);paused=false;
+function start(k,opt){opt=opt||{};if(save.settings.quality==='auto'){const want=(matchMedia&&matchMedia('(pointer:coarse)').matches)?'low':'high';if(QL!==want){QL=want;resize()}}playerKey=k;cars=[];fts=[];parts=[];pairCD.clear();skx.clearRect(0,0,skid.width,skid.height);paused=false;
  const cs=save.cars[k];player=makeCar(k,true,cs);if(!save.nick){save.nick=randNick();persist()}player.nick=save.nick;player.frame='#ffc300';cars.push(player);tut=null;
  if(opt.tutorial){tut={step:0,t:0};const d=makeCar('tyrant',false,defCar(),0);d.dummy=true;d.nick='训练假人';d.frame='#9aa0b4';d.hp=d.maxhp=9999;cars.push(d);
   player.x=-8*SC;player.z=-22*SC;player.h=Math.PI/4;d.x=2*SC;d.z=-14*SC;props=props.filter(p=>!p.solid||p.wall||Math.hypot(p.x-d.x,p.z-d.z)>9&&Math.hypot(p.x-player.x,p.z-player.z)>6);d.h=-Math.PI/4;zone0=zoneR=AR;updZone();nCars=2}
@@ -586,7 +586,7 @@ function unstick(c){let nx=0,nz=0;for(const o of props){if(!o.solid)continue;con
  const sd=sdist(POLY,c.x,c.z);if(sd.s>-3){nx-=sd.nx*.6;nz-=sd.nz*.6}let L=Math.hypot(nx,nz);if(L<1e-3){nx=-Math.sin(c.h);nz=-Math.cos(c.h);L=1}nx/=L;nz/=L;
  c.vx=nx*7;c.vz=nz*7;c.x+=nx*.6;c.z+=nz*.6;smoke(c.x,c.z,3)}
 // ================= 模拟 =================
-function step(dt){time+=dt;zoneR=tut||MODE==='race'?AR:MODE==='ring'?ringZone():TUNE.live.shrink.on?Math.max(TUNE.live.shrink.min,zone0-Math.max(0,time-TUNE.live.shrink.start)*(zone0-TUNE.live.shrink.min)/TUNE.live.shrink.dur):zone0;updZone();if(introT>0)introT-=dt;
+function step(dt){for(const c of cars){c._px=c.x;c._pz=c.z;c._ph=c.h}time+=dt;zoneR=tut||MODE==='race'?AR:MODE==='ring'?ringZone():TUNE.live.shrink.on?Math.max(TUNE.live.shrink.min,zone0-Math.max(0,time-TUNE.live.shrink.start)*(zone0-TUNE.live.shrink.min)/TUNE.live.shrink.dur):zone0;updZone();if(introT>0)introT-=dt;
  for(const c of cars){if(!c.alive){c.deadT+=dt;c.vx*=.96;c.vz*=.96;if(Math.random()<dt*6)smoke(c.x,c.z,1,true);continue}
   let ix=0,iz=0,dsh=false;
   if(c.isP){const kW=keys.KeyW||keys.ArrowUp?1:0,kS=keys.KeyS||keys.ArrowDown?1:0,kT=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);let sx=jx,sy=jy;
@@ -654,7 +654,8 @@ function drawFullReady(c2d,k,cs,i,x,y,sc){const go=()=>{c2d.clearRect(0,0,c2d.ca
  if(miss.length)Promise.all(miss.map(im=>new Promise(r=>{if(im.complete)return r();im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})}))).then(go)}
 function drawThumb(cnv,k,i,s){const x=cnv.getContext('2d');x.clearRect(0,0,cnv.width,cnv.height);drawFull(x,k,save.cars[k],i,cnv.width/2,cnv.height*.62,s*2)}
 const RL=[],byD=(a,b)=>a._d-b._d;
-function render(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=MAP.out[0];ctx.fillRect(0,0,W,H);
+function render(){const _sv=[];if(cars.length){const a=Math.max(0,Math.min(1,simAcc/SIM_STEP));for(const c of cars){if(c._px==null)continue;_sv.push(c,c.x,c.z,c.h);c.x=c._px+(c.x-c._px)*a;c.z=c._pz+(c.z-c._pz)*a;let dh=c.h-c._ph;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h=c._ph+dh*a}}try{renderWorld()}finally{for(let i=0;i<_sv.length;i+=4){const c=_sv[i];c.x=_sv[i+1];c.z=_sv[i+2];c.h=_sv[i+3]}}}
+function renderWorld(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=MAP.out[0];ctx.fillRect(0,0,W,H);
  let tx=camX,ty=camY;const F=FEEL,rdt=Math.min(.05,frameDt||.016);if(player){const dl=player.dash>0?1.6:1;let lx2=clamp(player.vx*F.camLead*dl,-F.camLeadMax*dl,F.camLeadMax*dl),lz2=clamp(player.vz*F.camLead*dl,-F.camLeadMax*dl,F.camLeadMax*dl);const kL=1-Math.exp(-F.camLeadK*rdt);leadX+=(lx2-leadX)*kL;leadZ+=(lz2-leadZ)*kL;[tx,ty]=iso(player.x+leadX,player.z+leadZ);ty-=10}
  if(camSnap&&player){camX=tx;camY=ty;camSnap=false}const kC=1-Math.exp(-F.camK*rdt);if(Math.hypot(tx-camX,ty-camY)>F.camDead){camX+=(tx-camX)*kC;camY+=(ty-camY)*kC}
  // 冲刺镜头：先推近 80ms，再拉远 200ms，保持，结束后 300ms 回位
@@ -912,13 +913,13 @@ $('menuDaily').onclick=openDaily;$('menuNick').onclick=editNick;
 $('menuSet').onclick=()=>openSettings('menu');$('menuGarage').onclick=()=>openGarage(gKey);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
 // ================= 主循环 + 自动降画质 =================
-let last=performance.now(),fpsN=0,fpsT=0,lowStreak=0;
+let last=performance.now(),fpsN=0,fpsT=0,lowStreak=0;const SIM_STEP=1/60;let simAcc=0;
 let frameDt=.016;
-function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;let dt=Math.min(raw,.05);last=now;frameDt=dt;
- if(save.settings.quality==='auto'&&running&&!paused){fpsN++;fpsT+=raw;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<44&&QL==='high'){if(++lowStreak>=1){QL='low';resize();toast('帧率偏低，已自动降低画质')}}else lowStreak=0}}
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;let dt=Math.min(raw,.1);last=now;frameDt=dt;
+ /* v14: auto quality decided once at match start, never mid-drive */
  if(paused){render();engineUpd();return}
  if(hitstop>0){hitstop-=dt;dt=0}
- if(cars.length&&dt>0){step(dt/2);step(dt/2)}
+ if(cars.length&&dt>0){simAcc+=dt;let n=0;while(simAcc>=SIM_STEP&&n<5){step(SIM_STEP);simAcc-=SIM_STEP;n++}if(n===5)simAcc=0}
  updParts(Math.min(raw,.05));shake=Math.max(0,shake-FEEL.shakeDecay*Math.min(raw,.05));
  if(floor)render();hud();engineUpd();
  if(!$('garage').classList.contains('hide')){const c=$('gPrev');if(c){const x=c.getContext('2d'),i=Math.floor(now/(window.__pv&&__pv()?320:180))%16;x.clearRect(0,0,300,220);drawFull(x,gKey,save.cars[gKey],i,150,140,1.25,Math.floor(now/60)%3)}}}

@@ -1,0 +1,172 @@
+
+@font-face{font-family:'Fredoka';src:url('fonts/fredoka.ttf') format('truetype');font-weight:300 700;font-display:swap}
+:root{--ink:#18181b;--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+body{font-family:'Fredoka',system-ui,sans-serif}
+#app{padding-left:var(--safe-l);padding-right:var(--safe-r);padding-top:var(--safe-t);padding-bottom:var(--safe-b);box-sizing:border-box}
+
+/* readable appearance tabs on cream panel */
+#garage .ltabs .lt{color:#1f2937!important;background:#fff!important;border:3px solid #18181b!important;box-shadow:0 3px 0 #18181b;font-weight:900;min-height:36px}
+#garage .ltabs .lt.on{background:#ffc300!important;color:#2a1a00!important}
+#garage .ltabs .lth{color:#334155!important;font-weight:800}
+
+/* wrap thumbnails */
+#garage .lv2{min-height:52px;border:3px solid #18181b!important;border-radius:14px!important;background:linear-gradient(#fff,#e8edf5)!important;box-shadow:0 4px 0 #18181b;color:#18181b!important;position:relative;padding-top:22px!important}
+#garage .lv2:before{content:'';position:absolute;left:10px;right:10px;top:6px;height:14px;border-radius:6px;border:2px solid #18181b;background:linear-gradient(90deg,#f8fafc 0 28%,#18181b 28% 38%,#f8fafc 38% 62%,#18181b 62% 72%,#f8fafc 72%)}
+#garage .lv2[data-liv=""]{padding-top:8px!important}
+#garage .lv2[data-liv=""]:before{display:none}
+#garage .lv2[data-liv="band"]:before,#garage .lv2[data-liv="pinkBand"]:before,#garage .lv2[data-liv="neonBand"]:before{background:linear-gradient(#38bdf8,#38bdf8)}
+#garage .lv2[data-liv="pinkBand"]:before{background:#ff7ab6}
+#garage .lv2[data-liv="neonBand"]:before{background:#39f3ff}
+#garage .lv2[data-liv="number"]:before,#garage .lv2[data-liv="flameNum"]:before{background:radial-gradient(circle,#fff 0 42%,#18181b 44% 52%,transparent 54%);background-color:#ffd23f}
+#garage .lv2[data-liv="roof"]:before,#garage .lv2[data-liv="limeRoof"]:before,#garage .lv2[data-liv="violetRoof"]:before,#garage .lv2[data-liv="iceRoof"]:before{background:#334155}
+#garage .lv2[data-liv="limeRoof"]:before{background:#b6ff3b}
+#garage .lv2[data-liv="violetRoof"]:before{background:#b26bff}
+#garage .lv2[data-liv="iceRoof"]:before{background:#7df9ff}
+#garage .lv2[data-liv="redStripe"]:before{background:linear-gradient(90deg,#f8fafc 0 28%,#e63946 28% 38%,#f8fafc 38% 62%,#e63946 62% 72%,#f8fafc 72%)}
+#garage .lv2[data-liv="goldStripe"]:before{background:linear-gradient(90deg,#f8fafc 0 28%,#ffc300 28% 38%,#f8fafc 38% 62%,#ffc300 62% 72%,#f8fafc 72%)}
+#garage .lv2[data-liv="auroraStripe"]:before{background:linear-gradient(90deg,#f8fafc 0 28%,#5dffb0 28% 38%,#f8fafc 38% 62%,#5dffb0 62% 72%,#f8fafc 72%)}
+#garage .lv2:active{transform:scale(.94);box-shadow:0 1px 0 #18181b}
+
+/* pro buttons */
+.btn, #menu .btn, .rt, .tab{
+  border:3px solid #18181b!important;
+  border-radius:16px!important;
+  box-shadow:0 5px 0 #18181b, inset 0 2px 0 rgba(255,255,255,.55)!important;
+  font-weight:900!important;
+  min-height:44px;
+}
+.btn{background:linear-gradient(#ffe27a,#ffb703)!important;color:#2a1a00!important}
+.btn.ghost{background:linear-gradient(#ffffff,#e6ebf3)!important;color:#18181b!important}
+.btn:active, .rt:active, .tab:active, .modesel button:active{transform:scale(.94);box-shadow:0 2px 0 #18181b, inset 0 1px 0 rgba(255,255,255,.4)!important}
+#menu .btn.big, #menu .play, #goBattle, #garage .btn{min-height:48px}
+
+.ptitle, #menu h1, .hadv b{font-family:'Fredoka',system-ui,sans-serif;font-weight:700;letter-spacing:.5px;-webkit-text-stroke:0}
+#hudTop, .coin, .cur{font-weight:900}
+
+/* currency pills */
+#menu .coin, .wallet, #coins, .pill{border:3px solid #18181b;border-radius:999px;box-shadow:0 3px 0 #18181b}
+
+/* cards */
+.mapc, .rcard, .gcard{border:3px solid #18181b!important;border-radius:16px!important;box-shadow:0 5px 0 rgba(24,24,27,.85)!important}
+.mapc:active{transform:scale(.96)}
+
+/* battle controls */
+#dash, #rev, #joy{filter:drop-shadow(0 4px 0 rgba(24,24,27,.55))}
+#dash:active, #rev:active{transform:scale(.94)}
+
+small, .mapc small, .psub{font-size:12px!important}
+
+
+/* ===== v14 design tokens: 932x430 landscape, scale with viewport height ===== */
+:root{
+  --fs-title:clamp(24px,6.3vh,28px);
+  --fs-card:clamp(17px,4.4vh,20px);
+  --fs-btn:clamp(15px,3.9vh,18px);
+  --fs-cta:clamp(20px,5.3vh,24px);
+  --fs-body:clamp(13px,3.2vh,14px);
+  --fs-cap:clamp(11px,2.7vh,12px);
+  --r-pri:16px; --r-sec:12px; --r-pill:999px;
+  --sp:8px;
+}
+body,#app,button,input{font-family:'Fredoka','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif}
+
+/* titles */
+.ptitle,#menu .mlogo{font-family:'Fredoka','PingFang SC',sans-serif!important;font-size:var(--fs-title)!important;font-weight:700!important;letter-spacing:.5px}
+#menu .mlogo{font-size:var(--fs-title)!important;-webkit-text-stroke:4px #18181b!important;paint-order:stroke fill}
+.gst,.dh,#rTitle{font-size:var(--fs-card)!important;font-weight:900!important}
+.psub,#mapsSub{font-size:var(--fs-body)!important}
+
+/* primary CTA */
+#menu .mstart,#garage .gfoot #gGo,#result .btn:not(.ghost):not(.sm){
+  min-height:56px!important;min-width:200px!important;
+  font-size:var(--fs-cta)!important;font-weight:900!important;
+  border-radius:var(--r-pri)!important;border:3.5px solid #18181b!important;
+  box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 6px 0 #18181b!important;
+  padding:8px 28px!important;
+}
+#menu .mstart:active,#garage .gfoot #gGo:active{transform:scale(.94) translateY(2px)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 2px 0 #18181b!important}
+
+/* secondary buttons */
+.btn{min-height:46px!important;font-size:var(--fs-btn)!important;border-radius:var(--r-sec)!important;padding:6px 16px!important}
+.btn.sm{min-height:44px!important;font-size:var(--fs-body)!important}
+#mapsBack,#dBack{min-height:44px!important;font-size:var(--fs-btn)!important}
+
+/* icon / side nav */
+#menu .sbtn{width:64px!important;height:64px!important;border-radius:16px!important}
+#menu .sbtn small{font-size:var(--fs-cap)!important}
+#menu .mside{gap:var(--sp)!important;left:max(12px, env(safe-area-inset-left))!important}
+.mute,#pauseBtn,#muteH,#muteM{min-width:44px!important;min-height:44px!important}
+.marr{min-width:44px!important;min-height:44px!important}
+
+/* menu chrome */
+#menu .mplay{right:max(16px, env(safe-area-inset-right))!important;bottom:max(12px, env(safe-area-inset-bottom))!important;gap:var(--sp)!important}
+#menu .modesel button{min-height:44px!important;font-size:var(--fs-body)!important;border-radius:var(--r-sec)!important;font-weight:900!important}
+#menu .modesel button:active{transform:scale(.94)}
+#menu .mname b{font-size:var(--fs-card)!important}
+#menu .mname small{font-size:var(--fs-cap)!important}
+.mnick b{font-size:var(--fs-body)!important}
+.mnick small,#menu .mLv{font-size:var(--fs-cap)!important}
+.coinchip{border:3px solid #18181b!important;border-radius:var(--r-pill)!important;box-shadow:0 3px 0 #18181b!important;font-size:var(--fs-body)!important;min-height:36px}
+#auHint{font-size:var(--fs-cap)!important}
+
+/* tabs */
+.tab,#garage .ltabs .lt{min-height:44px!important;font-size:var(--fs-btn)!important;border-radius:var(--r-sec)!important}
+#garage .gname{font-size:var(--fs-card)!important}
+#garage .gtag,#garage .gnum{font-size:var(--fs-cap)!important}
+#garage .sw2,#garage .lv2{min-height:52px!important}
+#garage .sw2 small,#garage .lv2 small,#garage .sw2 em,#garage .lv2 em,#garage .limt{font-size:var(--fs-cap)!important}
+#garage .slot,#garage .slot small{font-size:var(--fs-cap)!important}
+.sb{font-size:var(--fs-cap)!important;height:auto!important;line-height:1.2!important}
+
+/* map cards */
+.mapc b{font-size:var(--fs-card)!important}
+.mapc small{font-size:var(--fs-cap)!important}
+.mapc{border-radius:var(--r-pri)!important}
+
+/* results */
+#rTitle{font-size:var(--fs-title)!important}
+#result .btn{min-height:48px!important;font-size:var(--fs-btn)!important}
+#rRank{font-size:var(--fs-title)!important}
+
+/* captions floor */
+.card .en,.card .tag,.gnum,.crow .rar,.drop small,.dcol small,.icw .lbl,.mcard small,.limt,.adtag{font-size:var(--fs-cap)!important}
+
+/* battle HUD thumbs */
+body.land #joy,#joy{width:130px!important;height:130px!important;left:max(22px, env(safe-area-inset-left))!important}
+body.land #dash,#dash{width:96px!important;height:96px!important;right:max(22px, env(safe-area-inset-right))!important}
+body.land #rev,#rev{width:68px!important;height:68px!important;right:calc(max(22px, env(safe-area-inset-right)) + 112px)!important}
+#dash span,#rev span{font-size:var(--fs-btn)!important;font-weight:900!important}
+#hudTop .chip{font-size:var(--fs-body)!important;border-radius:var(--r-pill)!important}
+#hpName{font-size:var(--fs-body)!important}
+#lvTag{font-size:var(--fs-cap)!important}
+
+/* pressed everywhere */
+button:active{filter:brightness(.96)}
+.sbtn:active,.tab:active,.lt:active,.sw2:active,.lv2:active,.mapc:active,.modesel button:active{transform:scale(.94)!important}
+
+@media (max-height:360px){
+  #menu .sbtn{width:56px!important;height:56px!important}
+  #menu .mstart{min-height:50px!important;min-width:180px!important}
+}
+
+/* map select must keep back button on screen at 430px height */
+#maps{justify-content:flex-start!important;padding-top:6px!important;gap:6px!important;overflow:hidden!important}
+#maps .ptitle{font-size:var(--fs-title)!important;line-height:1.1!important;margin:0!important}
+#maps .psub{margin:0!important}
+body.land .mapc{padding:4px!important}
+body.land .mapc canvas{max-height:58px!important;object-fit:cover!important}
+body.land .mapc b{margin-top:2px!important;font-size:16px!important}
+body.land .mapc small{font-size:11px!important;line-height:1.15!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mapsBack{margin-top:2px!important}
+
+/* garage is drawn on a 1200x675 stage then scaled (~0.64 at 932x430); enlarge controls so on-screen hit size stays >=44 */
+#garage .ghead button, #garage .tab, #garage .btn, #garage .lt, #garage .gfoot #gGo{min-height:68px!important}
+#garage .ghead .tab{min-width:68px!important}
+#garage .mini{min-width:44px!important;min-height:44px!important}
+#garage .sw2, #garage .lv2{min-height:64px!important}
+#garage .gfoot #gGo{min-height:72px!important;font-size:28px!important}
+#result .btn{min-height:52px!important}
+#result #again{min-height:56px!important;min-width:220px!important}
+#menu .modesel button{min-width:48px!important}
+body.land #result .btn{min-height:62px!important}
+body.land #result #again{min-height:68px!important}

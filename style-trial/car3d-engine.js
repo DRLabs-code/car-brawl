@@ -151,6 +151,62 @@ function stylizeToon(root, outlineT = 0.044, creaseDeg = 34) {
   return mats;
 }
 
+
+const PAINT_ZONE = {
+  fang:{low:0.46,belt:0.70,hood:1.05,roof:1.18},
+  sedan:{low:0.48,belt:0.76,hood:1.00,roof:1.28},
+  beast:{low:0.62,belt:0.92,hood:1.15,roof:1.52},
+  tyrant:{low:0.66,belt:0.98,hood:1.20,roof:1.58},
+  pickup:{low:0.58,belt:0.88,hood:1.10,roof:1.42},
+  truck:{low:0.70,belt:1.12,hood:1.40,roof:1.95},
+  bus:{low:0.62,belt:1.02,hood:1.50,roof:1.78},
+  van:{low:0.52,belt:0.84,hood:1.15,roof:1.48},
+};
+function paintFinish(colId){
+  const C=(typeof COLORS!=='undefined'&&COLORS[colId])||null;
+  if(colId==='chrome'||(C&&C.dyn==='chrome')) return 3;
+  if(C&&C.dyn==='iri') return 2;
+  if(C&&(C.dyn==='neon'||C.dyn==='lava')) return 4;
+  if(colId==='white'||colId==='sakura') return 2;
+  if(colId==='black'||colId==='army'||colId==='gray'||(C&&C.pat==='carbon')) return 0;
+  if(colId==='green'||colId==='pink'||colId==='yellow'||colId==='orange') return 4;
+  return 1;
+}
+function installPaintZones(mat, k){
+  if(!mat || mat.userData.zones) return;
+  const Z=PAINT_ZONE[k]||PAINT_ZONE.fang;
+  mat.userData.zones=1;
+  mat.userData.uFinish={value:1};
+  mat.onBeforeCompile=(shader)=>{
+    shader.uniforms.uLow={value:Z.low};
+    shader.uniforms.uBelt={value:Z.belt};
+    shader.uniforms.uHood={value:Z.hood};
+    shader.uniforms.uRoof={value:Z.roof};
+    shader.uniforms.uFinish=mat.userData.uFinish;
+    shader.vertexShader='varying vec3 vLocalP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLocalP = transformed;');
+    shader.fragmentShader='varying vec3 vLocalP;\nuniform float uLow;\nuniform float uBelt;\nuniform float uHood;\nuniform float uRoof;\nuniform float uFinish;\n'+shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n'+
+      'float lower = 1.0 - smoothstep(uLow-0.03, uLow+0.05, vLocalP.y);\n'+
+      'diffuseColor.rgb *= mix(1.0, 0.52, lower);\n'+
+      'float belt = 1.0 - smoothstep(0.035, 0.09, abs(vLocalP.y - uBelt));\n'+
+      'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.08), belt * 0.55);\n'+
+      'float hood = smoothstep(uHood, uHood+0.25, vLocalP.z) * smoothstep(uLow, uBelt+0.15, vLocalP.y);\n'+
+      'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.08, 1.04, 0.96), hood * 0.35);\n'+
+      'float roof = smoothstep(uRoof-0.08, uRoof+0.06, vLocalP.y);\n'+
+      'diffuseColor.rgb = mix(diffuseColor.rgb, min(vec3(1.0), diffuseColor.rgb * 0.55 + vec3(0.42)), roof * 0.72);\n'
+    );
+    shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>',
+      'float rim = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.0);\n'+
+      'if(uFinish < 0.5){ float lum = dot(gl_FragColor.rgb, vec3(0.30, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(lum), 0.18) * 0.92; }\n'+
+      'else if(uFinish < 1.5){ float spec = smoothstep(0.35, 0.72, rim) * (1.0 - smoothstep(0.78, 1.0, rim)); gl_FragColor.rgb += vec3(0.34) * spec + vec3(0.16) * rim; }\n'+
+      'else if(uFinish < 2.5){ float pearl = 0.5 + 0.5 * sin(vLocalP.y * 3.2 + vLocalP.z * 1.4); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.05, 0.96, 1.08) + vec3(0.06, 0.03, 0.08), pearl * 0.45); gl_FragColor.rgb += vec3(0.22, 0.18, 0.28) * rim; }\n'+
+      'else if(uFinish < 3.5){ float band = smoothstep(0.12, 0.42, rim) * (1.0 - smoothstep(0.48, 0.82, rim)); float stripe = smoothstep(0.42, 0.5, abs(fract(vLocalP.y * 1.7 + 0.15) - 0.5)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.92, 0.95, 1.0), band * 0.55 + stripe * 0.18); gl_FragColor.rgb += vec3(0.25) * rim; }\n'+
+      'else { gl_FragColor.rgb = min(vec3(1.0), gl_FragColor.rgb * 1.18 + vec3(0.06, 0.05, 0.0)); gl_FragColor.rgb += diffuseColor.rgb * 0.10; }\n'+
+      '#include <dithering_fragment>'
+    );
+  };
+  mat.needsUpdate=true;
+}
+
 const PAINT_TEX_CACHE = new Map();
 const SOLID_HEX = {
   gray: '#8d949e', red: '#e03c3c', blue: '#2e86de', green: '#5cd448', yellow: '#f7c92a',
@@ -350,6 +406,7 @@ async function boot3D() {
       const gltf = await loadGLB(BASE + 'cars/car_' + k + '.glb' + V);
       const root = gltf.scene;
       const mats = stylizeToon(root, 0.044, 34);
+      if (mats.BodyPaint) installPaintZones(mats.BodyPaint, k);
       const meta = SOCKETS_META[k];
       const wheels = ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'].map(n => root.getObjectByName(n));
       const steers = ['Steer_FL', 'Steer_FR'].map(n => root.getObjectByName(n));
@@ -540,6 +597,7 @@ function renderCar3DToCanvas(opts) {
     } else {
       const dynPhase = Math.floor(timeSec * 6) % 8;
       bp.map = getPaintTexture(colorKey, livKey, dynPhase);
+      if (bp.userData.uFinish) bp.userData.uFinish.value = paintFinish(colorKey);
       bp.color.setHex(0xffffff);
       const C = (typeof COLORS !== 'undefined' && COLORS[colorKey]) || null;
       if (C && C.dyn) {
@@ -692,7 +750,7 @@ const BATTLE_CACHE = new Map();
 const MAX_CACHE = 280;
 function getBattleSprite(c, col, liv, rSize, tSec) {
   const isP = !!c.isP;
-  const steps = isP ? 48 : 32; // 7.5 deg for player, 11.25 deg for AI
+  const steps = isP ? 64 : 40; // v14: 64 buckets = 5.6 deg player, 40 = 9 deg AI
   const normH = ((c.h % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   const bucket = Math.round((normH / (Math.PI * 2)) * steps) % steps;
   const qH = (bucket / steps) * Math.PI * 2;
